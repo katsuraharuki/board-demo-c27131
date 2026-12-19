@@ -67,8 +67,8 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
   .card h2{font-size:13px;margin:0 0 10px;color:var(--sub);font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
-  .card h2 .ai{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;letter-spacing:0}
-  .card h2 .you{font-size:11px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:0 5px;letter-spacing:0}
+  .card h2 .ai,.reply h3 .ai{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;letter-spacing:0}
+  .card h2 .you,.reply h3 .you{font-size:11px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:0 5px;letter-spacing:0}
   .full{grid-column:1/-1}
 
   dl.facts{display:grid;grid-template-columns:96px 1fr;margin:0;row-gap:0}
@@ -172,6 +172,21 @@
   .quote th,.quote td{border:1px solid #cfcfcf;padding:6px 8px}
   .quote th{background:#f3f2ef;font-weight:600}
   .quote td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .quote .q-meta{display:flex;justify-content:flex-end;gap:16px;font-size:12px;color:var(--faint);margin-bottom:8px}
+  .quote .q-parties{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .quote .q-from{text-align:right;font-size:13px;line-height:1.5}
+  .quote .q-from span{font-size:12px;color:var(--faint)}
+  .quote .src{font-size:11.5px;color:var(--faint);margin-top:2px}
+  .quote table.q-terms{margin-top:10px}
+  .quote table.q-terms th{width:22%;text-align:left}
+  .inner,.reply{border:1px dashed var(--line);border-radius:6px;background:#faf9f6;padding:14px 16px;margin-top:12px;font-size:13px}
+  .inner h3,.reply h3{font-size:13.5px;margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .inner table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+  .inner th,.inner td{border:1px solid #cfcfcf;padding:6px 8px}
+  .inner th{background:#f3f2ef;font-weight:600}
+  .inner td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .reply .draft{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;line-height:1.7;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;resize:vertical}
+  .reply .hint{font-size:11.5px;color:var(--faint);margin-top:6px}
   .stamp{font-size:11.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:6px 10px;margin-top:10px}
   .ghost{color:var(--faint);text-align:center;border:1px dashed var(--line);border-radius:6px;padding:30px 10px;margin-top:12px}
 
@@ -187,6 +202,11 @@
     .cond{grid-template-columns:1fr}
     table.ans .hide-sp{display:none}
     .quote{padding:16px 12px}
+    .quote .q-parties{flex-direction:column;gap:4px}
+    .quote .q-from{text-align:left}
+    .quote .sum{flex-wrap:wrap;gap:2px 8px}
+    .quote .sum b{white-space:nowrap}
+    .quote .q-meta{justify-content:flex-start;flex-wrap:wrap;gap:4px 12px}
     .wrap{grid-template-columns:1fr}
     .list{border-right:0}
     .detail{display:none;padding:16px 14px 40px}
@@ -214,7 +234,7 @@
   <div class="addr">転送先 <code>uketsuke@example.jp</code>（見本）</div>
   <button class="sim" id="sim">見積依頼を転送してみる</button>
 </header>
-<div class="demo">見本です。案件・会社名・外注先はすべて架空です。メールは送られず、JUST.DBにも入力されません。</div>
+<div class="demo"><b>まず右上の「見積依頼を転送してみる」を押してください。</b>お客様のメールが届いてから、外注先への依頼文ができるまでを見られます。見本なので、案件・会社名・外注先はすべて架空です。メールは送られず、JUST.DBにも入力されません。</div>
 
 <div class="wrap">
   <aside class="list" aria-label="案件一覧">
@@ -302,13 +322,14 @@ let cases = [
     pick:{"めっき":[0]}
   },
   {
-    id:"Q-0147", at:"12/18 16:10", status:"check",
+    id:"Q-0147", at:"12/18 16:10", status:"sent",
     title:"ブラケット　SPCC 順送", from:"B精機（架空）　技術課 中村様",
     mail:"お世話になります。\n図面のブラケットについて、月5,000個でのお見積りをお願いします。\n熱処理後に三価クロメートの指定があります。\n回答は12月25日までにいただけると助かります。",
     file:"BRK-15.pdf",
     facts:[["品名","ブラケット BRK-15"],["材質","SPCC"],["板厚","t1.6"],["数量","月5,000個"],["表面処理","三価クロメート"],["熱処理","浸炭焼入れ（硬さ指定は図面で読めず）",true],["希望納期","回答 12/25まで"]],
     procs:[{name:"熱処理", spec:"浸炭焼入れ（硬さは図面をご確認ください）", why:"本文「熱処理後に」と図面の注記より"},{name:"めっき", spec:"亜鉛めっき 三価クロメート", why:"本文「三価クロメート」より"}],
-    pick:{"熱処理":[0],"めっき":[1]}
+    pick:{"熱処理":[0,1],"めっき":[0,1]},
+    sent:[{at:"12/18 17:05", by:"野口", proc:"熱処理", n:"熱処理C（架空）", m:"c-heat@example.jp"},{at:"12/18 17:05", by:"野口", proc:"熱処理", n:"焼入れD（架空）", m:"d-quench@example.jp"},{at:"12/18 17:05", by:"野口", proc:"めっき", n:"メッキ工場A（架空）", m:"a-plating@example.jp"},{at:"12/18 17:05", by:"野口", proc:"めっき", n:"表面処理B（架空）", m:"b-surface@example.jp"}]
   },
   {
     id:"Q-0146", at:"12/17 11:25", status:"sent",
@@ -585,23 +606,69 @@ function renderQuote(){
   const heat = ANSWERS[use["熱処理"]], plat = ANSWERS[use["めっき"]];
   const base = mat + press + heat.price + plat.price;
   const unit = Math.round(base * (1 + rate/100) * 10) / 10;
-  const rows = [["材料費（SPCC t1.6）", mat],["プレス加工（順送）", press],["熱処理（"+heat.spec+"）", heat.price],["表面処理（"+plat.spec+"）", plat.price],["管理費・利益（"+rate+"％）", unit - base]];
+  const rows = [["材料費（SPCC t1.6）", mat],["プレス加工（順送）", press],["熱処理（"+heat.spec+"）・"+heat.v, heat.price],["表面処理（"+plat.spec+"）・"+plat.v, plat.price],["管理費・利益（"+rate+"％）", unit - base]];
+  const leadDays = Math.max(parseInt(heat.lead), parseInt(plat.lead)) + 7;
   $("#quoteBox").innerHTML = `
     <div class="quote">
       <h3>御見積書</h3>
-      <div class="to-co">B精機株式会社（架空）御中</div>
-      <div>下記のとおり、お見積り申し上げます。　品名：ブラケット BRK-15　数量：月${QTY.toLocaleString()}個</div>
-      <div class="sum"><span>1個あたり（税抜）</span><b>${yen(unit)} 円</b></div>
+      <div class="q-meta"><span>見積番号 Q-0147</span><span>発行日 2026年12月22日</span></div>
+      <div class="q-parties">
+        <div class="to-co">B精機株式会社（架空）御中</div>
+        <div class="q-from">株式会社野口製作所<br><span>担当 野口</span></div>
+      </div>
+      <div>下記のとおり、お見積り申し上げます。</div>
+      <div class="sum"><span>お見積金額（月${QTY.toLocaleString()}個・税抜）</span><b>${yen0(unit*QTY)} 円</b></div>
+      <table>
+        <tr><th>品名</th><th style="width:18%">数量</th><th style="width:18%">単価（円）</th><th style="width:22%">金額（円）</th></tr>
+        <tr><td>ブラケット BRK-15<div class="src">SPCC t1.6　浸炭焼入れ・亜鉛めっき 三価クロメート込み</div></td><td class="num">${QTY.toLocaleString()}個／月</td><td class="num">${yen(unit)}</td><td class="num">${yen0(unit*QTY)}</td></tr>
+      </table>
+      <table class="q-terms">
+        <tr><th>納期</th><td>ご注文から約${leadDays}日（初回）</td></tr>
+        <tr><th>有効期限</th><td>発行日から30日</td></tr>
+        <tr><th>受け渡し</th><td>御社指定場所へ納品</td></tr>
+      </table>
+      <div class="stamp">下書きです。金額・条件は御社でご確認のうえ決めてください（見本の数字はすべて架空です）。</div>
+    </div>
+    <div class="inner">
+      <h3>社内用の計算（お客様には出ません）</h3>
       <table>
         <tr><th>項目</th><th style="width:34%">1個あたり（円）</th></tr>
         ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${yen(r[1])}</td></tr>`).join("")}
-        <tr><td><b>月${QTY.toLocaleString()}個の場合（税抜）</b></td><td class="num"><b>${yen0(unit*QTY)} 円</b></td></tr>
+        <tr><td><b>単価</b></td><td class="num"><b>${yen(unit)}</b></td></tr>
       </table>
-      <div class="stamp">下書きです。金額・条件は御社でご確認のうえ決めてください（見本の数字はすべて架空です）。</div>
     </div>
     <div class="actions">
       <button class="btn" id="qDl">PDFにする</button>
       <button class="btn" id="qMail">お客様への返信の下書きを作る</button>
+    </div>
+    <div id="replyBox"></div>`;
+  if(replyOn) renderReply(unit, leadDays);
+}
+
+let replyOn = false;
+function renderReply(unit, leadDays){
+  const body = `B精機株式会社（架空）
+技術課　中村様
+
+いつもお世話になっております。野口製作所の野口です。
+先日お問い合わせいただいたブラケット BRK-15 のお見積りをお送りします。
+
+・単価：${yen(unit)}円（税抜）
+・月${QTY.toLocaleString()}個の場合：${yen0(unit*QTY)}円（税抜）
+・納期：ご注文から約${leadDays}日（初回）
+・有効期限：発行日から30日
+
+詳しくは添付の見積書をご覧ください。
+浸炭焼入れの硬さの指定が図面から読み取れなかったため、
+ご指定があればお知らせいただけますと幸いです。
+
+ご検討のほど、よろしくお願いいたします。`;
+  $("#replyBox").innerHTML = `
+    <div class="reply">
+      <h3>お客様への返信の下書き <span class="ai">AI</span> が案を作り、<span class="you">御社</span> が直して送る</h3>
+      <div class="src">宛先：B精機（架空）中村様　／　件名：Re: ブラケット BRK-15 お見積りの件　／　添付：御見積書_Q-0147.pdf</div>
+      <textarea class="draft" rows="16">${esc(body)}</textarea>
+      <div class="hint">見本なので、送信はされません。始めた後は、御社のメールの下書きに入ります。</div>
     </div>`;
 }
 
@@ -615,7 +682,7 @@ document.addEventListener("click", e => {
   }
   if(e.target.id==="mkQuote"){ quoteOn = true; renderQuote(); toast("見積書の下書きを作りました"); return; }
   if(e.target.id==="qDl"){ toast("PDFにします（見本なので、実際には作られません）"); return; }
-  if(e.target.id==="qMail"){ toast("お客様への返信の下書きを作ります（見本なので、実際には作られません）"); return; }
+  if(e.target.id==="qMail"){ replyOn = true; renderQuote(); $("#replyBox").scrollIntoView({behavior:"smooth", block:"start"}); toast("お客様への返信の下書きを作りました"); return; }
 });
 document.addEventListener("change", e => {
   const r = e.target.closest("[data-use]");
