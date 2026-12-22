@@ -5,691 +5,274 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>見積受付ボード｜見本（架空の案件）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --ink:#1d1d1f; --sub:#6b6b70; --faint:#9a9aa0; --line:#e4e2dd; --bg:#f6f5f2; --card:#fff;
-    --accent:#a63a2b; --accent-soft:#f7ece9; --ok:#2f6b4f; --ok-soft:#e8f1ec; --warn:#8a5a00; --warn-soft:#fbf1dc;
-  }
-  *{box-sizing:border-box}
-  html{color-scheme:light}
-  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;-webkit-font-smoothing:antialiased}
-  button,textarea,input{font:inherit;color:inherit}
-  button{cursor:pointer}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-  /* 上の帯 */
-  .top{display:flex;align-items:center;gap:16px;padding:12px 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-  .brand{font-weight:700;letter-spacing:.04em}
-  .brand small{font-weight:400;color:var(--sub);margin-left:10px;letter-spacing:0}
-  .addr{margin-left:auto;font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:8px}
-  .addr code{background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:4px;color:var(--ink);font-family:Consolas,monospace;font-size:12px}
-  .sim{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:7px 14px;font-weight:600;font-size:13px}
-  .sim:hover{background:#333}
-  .sim:disabled{opacity:.5;cursor:default}
-  .demo{background:var(--warn-soft);color:var(--warn);font-size:12px;text-align:center;padding:5px 10px}
-
-  .wrap{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 86px)}
-
-  /* 左：案件一覧 */
-  .list{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column}
-  .filters{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:12.5px;color:var(--sub)}
-  .filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-  .items{overflow:auto;flex:1}
-  .item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;padding:13px 16px 12px;position:relative}
-  .item:hover{background:#fbfaf8}
-  .item[aria-current=true]{background:var(--accent-soft)}
-  .item[aria-current=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
-  .item .row1{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub)}
-  .item .ttl{font-weight:600;margin:3px 0 5px;font-size:14px}
-  .item .who{font-size:12.5px;color:var(--sub)}
-  .item.new{animation:arrive .9s ease}
-  @keyframes arrive{from{background:#fff3c4}to{background:#fff}}
-
-  .pill{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;white-space:nowrap;font-weight:600}
-  .s-new{background:var(--accent);color:#fff}
-  .s-check{background:var(--warn-soft);color:var(--warn)}
-  .s-sent{background:var(--ok-soft);color:var(--ok)}
-  .s-wait{background:#eeeef0;color:var(--sub)}
-  .s-db{background:var(--ok);color:#fff}
-
-  /* 右：詳細 */
-  .detail{padding:22px 28px 40px;overflow:auto}
-  .head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
-  .head h1{font-size:21px;margin:0;line-height:1.4;flex:1;min-width:240px}
-  .head .sub{width:100%;color:var(--sub);font-size:12.5px;margin-top:-4px}
-  .steps{display:flex;gap:0;margin:16px 0 18px;font-size:12px}
-  .steps span{flex:1;padding:7px 10px;border:1px solid var(--line);background:#fff;color:var(--faint);text-align:center}
-  .steps span+span{border-left:0}
-  .steps span.done{color:var(--ok);background:var(--ok-soft);border-color:#cfe2d7}
-  .steps span.cur{color:#fff;background:var(--ink);border-color:var(--ink);font-weight:600}
-
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
-  .card h2{font-size:13px;margin:0 0 10px;color:var(--sub);font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
-  .card h2 .ai,.reply h3 .ai{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;letter-spacing:0}
-  .card h2 .you,.reply h3 .you{font-size:11px;font-weight:600;color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:0 5px;letter-spacing:0}
-  .full{grid-column:1/-1}
-
-  dl.facts{display:grid;grid-template-columns:96px 1fr;margin:0;row-gap:0}
-  dl.facts dt,dl.facts dd{margin:0;padding:6px 0;border-bottom:1px dashed var(--line)}
-  dl.facts dt{color:var(--sub);font-size:12.5px}
-  dl.facts dd{font-weight:600}
-  .q{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:3px;padding:0 6px}
-  .mail{font-size:13px;color:#333;background:var(--bg);border-radius:6px;padding:10px 12px;white-space:pre-wrap}
-  .att{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px}
-  .att .file{border:1px solid var(--line);border-radius:5px;padding:5px 10px;background:#fff}
-  .att svg{vertical-align:middle}
-
-  .proc{display:flex;flex-direction:column;gap:10px}
-  .proc .p{border:1px solid var(--line);border-radius:7px;padding:10px 12px}
-  .proc .p .why{font-size:12px;color:var(--sub);margin:2px 0 8px}
-  .proc .p .name{font-weight:700}
-  .vendors{display:flex;flex-wrap:wrap;gap:6px}
-  .vendors label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:13px;background:#fff;cursor:pointer}
-  .vendors label:has(input:checked){border-color:var(--ink);background:#fafafa}
-  .vendors input{accent-color:var(--ink)}
-  .vendors small{color:var(--sub)}
-
-  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
-  .tabs button{border:0;background:none;padding:7px 12px;font-size:13px;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
-  .tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
-  .to{font-size:12.5px;color:var(--sub);margin-bottom:6px}
-  textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:6px;padding:12px;line-height:1.75;resize:vertical;background:#fff}
-  .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 14px;font-size:13px}
-  .btn:hover{border-color:var(--ink)}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-  .btn.primary:hover{background:#8e2f22}
-  .hint{font-size:12px;color:var(--sub)}
-  .memo{font-size:13px;white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:10px 12px}
-  .empty{color:var(--sub);padding:60px 0;text-align:center}
-
-  .to{overflow-wrap:anywhere}
-  .btn:disabled{opacity:.45;cursor:default}
-  .btn:disabled:hover{border-color:var(--line)}
-  .btn.primary:disabled:hover{background:var(--accent);border-color:var(--accent)}
-  .log{list-style:none;margin:0;padding:0;font-size:13px}
-  .log li{display:flex;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed var(--line)}
-  .log li:last-child{border-bottom:0}
-  .log .when{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .log .what{flex:1;min-width:200px;overflow-wrap:anywhere}
-  .from{font-size:12.5px;color:var(--sub);margin-top:8px;overflow-wrap:anywhere}
-  .from code,.modal code{background:var(--bg);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--ink);font-family:Consolas,monospace;font-size:12px}
-  dl.facts.db{grid-template-columns:110px 1fr}
-  .modal-bg{position:fixed;inset:0;background:rgba(29,29,31,.45);display:none;align-items:center;justify-content:center;z-index:8;padding:12px}
-  .modal-bg.on{display:flex}
-  .modal{background:var(--card);border-radius:10px;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
-  .modal h2{font-size:17px;margin:0 0 4px}
-  .modal .lead{font-size:12.5px;color:var(--sub);margin:0 0 12px;overflow-wrap:anywhere}
-  .modal .one{border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:10px}
-  .modal .one dl{display:grid;grid-template-columns:52px 1fr;margin:0 0 8px;font-size:12.5px}
-  .modal .one dt,.modal .one dd{margin:0;padding:3px 0}
-  .modal .one dt{color:var(--sub)}
-  .modal .one dd{overflow-wrap:anywhere;font-weight:600}
-  .modal .body{font-size:12.5px;white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:9px 11px;max-height:200px;overflow:auto;overflow-wrap:anywhere}
-  .modal .actions{justify-content:flex-end}
-
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;transition:.25s;pointer-events:none;z-index:9}
-  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  /* 今回／この先 の切り替え */
-  .views{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-left:12px}
-  .views button{border:0;background:#fff;padding:6px 12px;font-size:12.5px;color:var(--sub);white-space:nowrap}
-  .views button+button{border-left:1px solid var(--line)}
-  .views button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:600}
-  body.mode-future .wrap,body.mode-future .sim,body.mode-future .addr{display:none}
-  #future{display:none}
-  body.mode-future #future{display:block}
-
-  /* この先（第2・第3段階） */
-  .fut{max-width:1080px;margin:0 auto;padding:22px 28px 60px}
-  .fut-lead{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
-  .fut-lead h1{font-size:20px;margin:0 0 6px}
-  .fut-lead p{margin:0;color:var(--sub);font-size:13px}
-  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px}
-  .road div{border:1px solid var(--line);padding:9px 12px;font-size:12.5px;background:#fff}
-  .road div+div{border-left:0}
-  .road b{display:block;font-size:13px}
-  .road .now{background:var(--ok-soft);border-color:#cfe2d7;color:var(--ok)}
-  .road .next{background:var(--accent-soft)}
-  .stage{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:3px;padding:1px 7px;margin-right:6px;letter-spacing:.04em}
-  table.ans{width:100%;border-collapse:collapse;font-size:13px}
-  table.ans th,table.ans td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-  table.ans th{font-size:11.5px;color:var(--sub);font-weight:600}
-  table.ans td.num,table.ans th.num{text-align:right;font-variant-numeric:tabular-nums}
-  table.ans tr.best td{background:#fbfaf6}
-  .src{font-size:11.5px;color:var(--sub)}
-  .cond{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
-  .cond label{display:flex;flex-direction:column;font-size:12px;color:var(--sub);gap:4px}
-  .cond input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;font-weight:600;text-align:right;background:#fff;width:100%}
-  .quote{border:1px solid var(--ink);border-radius:4px;background:#fff;padding:22px 24px;margin-top:12px;font-size:13px}
-  .quote h3{text-align:center;letter-spacing:.5em;font-size:18px;margin:0 0 14px}
-  .quote .to-co{font-size:15px;border-bottom:1px solid var(--ink);display:inline-block;padding:0 30px 2px 0;margin-bottom:10px}
-  .quote .sum{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding:8px 0;margin:10px 0 12px;font-size:15px}
-  .quote .sum b{font-size:20px}
-  .quote table{width:100%;border-collapse:collapse;font-size:12.5px}
-  .quote th,.quote td{border:1px solid #cfcfcf;padding:6px 8px}
-  .quote th{background:#f3f2ef;font-weight:600}
-  .quote td.num{text-align:right;font-variant-numeric:tabular-nums}
-  .quote .q-meta{display:flex;justify-content:flex-end;gap:16px;font-size:12px;color:var(--faint);margin-bottom:8px}
-  .quote .q-parties{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
-  .quote .q-from{text-align:right;font-size:13px;line-height:1.5}
-  .quote .q-from span{font-size:12px;color:var(--faint)}
-  .quote .src{font-size:11.5px;color:var(--faint);margin-top:2px}
-  .quote table.q-terms{margin-top:10px}
-  .quote table.q-terms th{width:22%;text-align:left}
-  .inner,.reply{border:1px dashed var(--line);border-radius:6px;background:#faf9f6;padding:14px 16px;margin-top:12px;font-size:13px}
-  .inner h3,.reply h3{font-size:13.5px;margin:0 0 10px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .inner table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
-  .inner th,.inner td{border:1px solid #cfcfcf;padding:6px 8px}
-  .inner th{background:#f3f2ef;font-weight:600}
-  .inner td.num{text-align:right;font-variant-numeric:tabular-nums}
-  .reply .draft{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;line-height:1.7;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;resize:vertical}
-  .reply .hint{font-size:11.5px;color:var(--faint);margin-top:6px}
-  .stamp{font-size:11.5px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:6px 10px;margin-top:10px}
-  .ghost{color:var(--faint);text-align:center;border:1px dashed var(--line);border-radius:6px;padding:30px 10px;margin-top:12px}
-
-  .back{display:none}
-  @media (max-width:860px){
-    .views{margin-left:auto}
-    .views .lg{display:none}
-    .brand{white-space:nowrap;font-size:13px}
-    .views button{padding:6px 9px;font-size:12px}
-    .fut{padding:16px 12px 50px}
-    .road{grid-template-columns:1fr}
-    .road div+div{border-left:1px solid var(--line);border-top:0}
-    .cond{grid-template-columns:1fr}
-    table.ans .hide-sp{display:none}
-    .quote{padding:16px 12px}
-    .quote .q-parties{flex-direction:column;gap:4px}
-    .quote .q-from{text-align:left}
-    .quote .sum{flex-wrap:wrap;gap:2px 8px}
-    .quote .sum b{white-space:nowrap}
-    .quote .q-meta{justify-content:flex-start;flex-wrap:wrap;gap:4px 12px}
-    .wrap{grid-template-columns:1fr}
-    .list{border-right:0}
-    .detail{display:none;padding:16px 14px 40px}
-    body.show-detail .list{display:none}
-    body.show-detail .detail{display:block}
-    .back{display:inline-block;margin-bottom:10px}
-    .grid{grid-template-columns:1fr}
-    .addr{display:none}
-    .top{padding:10px 14px}
-    .brand small{display:none}
-    .sim{margin-left:8px;white-space:nowrap;font-size:12px;padding:6px 9px}
-    .top{gap:8px}
-    .steps{font-size:11px}
-  }
+:root{color-scheme:dark;--black:#0a0c11;--panel:#0b1326;--send:#13203f;--ink:#eef0f4;--navy:#1f3a70;--navyl:#7f9bd6;--gold:#c8a562;--goldt:#e3cb97;--sub:#a9b1c1;--line:#2f3b5c;--edge:#6f7b96;--soft:#0f1729;--accent:#c8a562;--warn:#40341a;--warnink:#f3dca6;--ok:#a9c0f0;--err:#ffa396}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--black);color:var(--ink);font:500 15px/1.65 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:16px;padding:0 24px;height:62px;background:var(--black);color:#fff;border-bottom:2px solid var(--gold);flex:none}
+.brand{font:700 18px/1.2 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;letter-spacing:.06em;white-space:nowrap}
+.top .line-btn{background:transparent;border-color:#6d727d;color:#fff}.top .line-btn:hover{border-color:var(--goldt)}
+.top #sim{border-color:var(--gold);color:var(--goldt)}
+.top :focus-visible{outline-color:var(--goldt)}
+.modes{display:flex;gap:4px}
+.modes button{min-height:44px;min-width:60px;padding:0 10px;color:#b9bdc6;border-bottom:2px solid transparent}
+.modes button[aria-pressed=true]{color:#fff;font-weight:700;border-color:var(--gold)}
+.top .sp{flex:1}
+.line-btn{border:1px solid var(--edge);border-radius:4px;padding:8px 18px;background:var(--panel);white-space:nowrap;min-height:44px}
+.line-btn:hover{border-color:var(--ink)}
+button:active{transform:translateY(1px)}
+.demo{font-size:13px;line-height:1.5;color:#b9bdc6;text-align:right}
+.txt{min-height:44px;min-width:44px;padding:0 6px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.txt:hover{background:var(--soft)}
+.big{min-height:52px;min-width:260px;font-size:16px;font-weight:700;border:2px solid var(--gold);color:var(--goldt);font-variant-numeric:tabular-nums}
+.okay{color:var(--ok);font-weight:700;white-space:nowrap}
+.err{color:var(--err);font-weight:700;font-size:13.5px}
+.head{display:flex;align-items:center;gap:6px 14px;padding:10px 24px;flex:none;flex-wrap:wrap}
+.head h1{font:700 24px/1.3 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;margin:0}
+.head .who{color:var(--sub);font-size:13px}
+.head .act{margin-left:auto}
+.st{font-size:13px;white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c,#999)}
+.st.new{--c:#a9adb5}.st.check{--c:var(--gold)}.st.sent{--c:var(--navyl)}.st.jdb{--c:#eef0f4}
+.work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);border-top:1px solid var(--line)}
+.src,.req{min-height:0;display:flex;flex-direction:column;padding:8px 24px 14px}
+.src{border-right:1px solid var(--line);background:var(--black)}
+.req{background:var(--send)}
+.tabs{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex:none;flex-wrap:wrap}
+.tabs button{min-height:44px;min-width:44px;padding:0 4px;color:var(--sub);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--gold)}
+.tabs .zoom{margin-left:auto;font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;border:0}
+.doc{flex:1;min-height:180px;background:var(--panel);border:1px solid var(--line);overflow:auto}
+.doc svg{display:block;width:100%;height:100%}
+#zoom svg{background:#fff;color:#14171d}
+.line-btn{color:var(--ink)}
+.doc{color-scheme:light;background:#fff;color:#14171d;border-color:#fff}.doc mark{background:#ffe39a;box-shadow:0 0 0 3px #ffe39a}
+.mail{white-space:pre-wrap;padding:18px 20px;line-height:1.95}
+mark{background:var(--warn);color:inherit;box-shadow:0 0 0 3px var(--warn)}
+.facts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:10px 0 0;flex:none;font-size:13px}
+.facts div{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);min-width:0}
+.facts dt{color:var(--sub);flex:0 0 4.6em}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.q{background:var(--warn);color:var(--warnink);font-size:13px;padding:1px 6px;border-radius:3px;white-space:nowrap;margin-left:4px}
+.proc{margin:0 0 8px;flex:none}
+.proc h2{font-size:15px;margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.why{min-height:44px;padding:0 6px;font-size:13px;font-weight:500;color:var(--sub);text-decoration:underline dotted;text-underline-offset:4px;text-align:left}
+.why:hover{color:var(--ink)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v{display:flex;gap:12px;align-items:center;border:1px solid var(--edge);border-radius:4px;padding:7px 14px;min-height:56px;cursor:pointer;line-height:1.45}
+.v:hover{border-color:var(--ink)}
+.v:has(:checked){background:var(--navy);border-color:var(--navyl);box-shadow:inset 0 0 0 1px var(--navyl)}.v:has(:checked) small{color:#cfd8ec}
+.v:has(:disabled){cursor:default;background:var(--panel)}
+.v input{accent-color:var(--goldt);margin:0;width:20px;height:20px;flex:none}
+.v small{display:block;color:var(--sub);font-size:13px}
+.v .done{color:var(--ok)}
+.due{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex:none;flex-wrap:wrap}
+.due b{font-size:15px;margin-right:4px}
+.due button,.due input{border:1px solid var(--edge);border-radius:4px;padding:4px 16px;background:var(--panel);min-height:44px}
+.due button[aria-pressed=true]{background:var(--navy);border-color:var(--navyl);color:#fff}
+.due .err{flex-basis:100%}
+.letter{flex:1;min-height:150px;display:flex;flex-direction:column}
+.letter .tabs{margin-bottom:0;border-bottom:1px solid var(--line)}
+textarea{flex:1;width:100%;min-height:130px;border:1px solid var(--edge);border-top:0;resize:none;padding:12px 14px;line-height:1.8;outline-offset:-2px;background:var(--panel)}
+textarea:hover{border-color:#a9a79e}
+textarea[readonly]{color:var(--sub)}
+.foot{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:10px;flex:none}
+.main{background:var(--accent);color:#0a0c11;border-radius:4px;padding:12px 28px;font-weight:700;font-size:16px;min-height:52px}
+.main:hover{background:var(--goldt)}
+.foot .sub{font-size:13px;color:var(--sub)}
+.more{margin-right:auto;display:flex;gap:8px;font-size:14px}
+dialog{background:var(--send);border:0;border-top:3px solid var(--gold);border-radius:4px;padding:0;color:inherit;width:min(680px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(4,6,10,.72)}
+dialog .in{padding:22px 26px}
+dialog h2{font:700 20px/1.4 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;margin:0 0 10px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 20px}
+#box.wide{width:min(1000px,94vw)}
+.must{font-size:13px;color:var(--err);font-weight:500;margin-left:4px}
+.edit{margin-left:auto;font-size:13px;color:var(--sub)}
+#box .line-btn,#zoom .line-btn{background:transparent}
+.one pre{border:1px solid var(--line)}
+dialog .acts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;position:sticky;bottom:0;background:var(--send);padding:12px 0 18px;margin-bottom:-22px}
+.one{border-top:1px solid var(--line);padding:12px 0}
+.one p{margin:0 0 2px}.one pre{font:inherit;font-size:13px;white-space:pre-wrap;background:var(--soft);padding:10px 14px;margin:8px 0 0}
+.note{background:var(--warn);color:var(--warnink);padding:8px 12px;border-radius:4px;margin:0 0 10px}
+#list{border-top:0;margin:0;height:100vh;max-height:none;width:min(400px,92vw);border-radius:0}
+#list .in{padding:18px 0}
+#list h2{padding:0 22px}
+#list input{background:var(--panel);width:calc(100% - 44px);margin:0 22px 10px;border:1px solid var(--edge);border-radius:4px;padding:7px 14px;min-height:44px}
+.item{display:block;width:100%;text-align:left;padding:12px 22px;border-top:1px solid var(--line)}
+.item:hover{background:var(--soft)}.item[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 var(--gold)}
+.item span{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}
+.item b{display:block}
+#zoom{width:94vw;height:90vh}#zoom .in{height:90vh;display:flex;flex-direction:column}#zoom svg{flex:1;min-height:0}
+.toast{display:flex;gap:14px;align-items:center;white-space:nowrap;position:fixed;left:50%;top:6px;transform:translate(-50%,-90px);background:var(--panel);color:var(--ink);border:1px solid var(--gold);box-shadow:0 6px 24px rgba(13,16,21,.3);padding:2px 20px;min-height:48px;border-radius:4px;transition:transform .2s;z-index:9;font-size:14px}
+.toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.toast.on{transform:translate(-50%,0)}
+.stage{font-size:13px;color:var(--sub);margin:0}.stage b{color:var(--ink);font-size:15px;margin-right:8px}
+.fut{overflow:auto}.fut h2{font-size:15px;margin:14px 0 6px}.fut .stage{margin-top:12px}
+.price{margin-left:auto;text-align:right;white-space:nowrap;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}.price small{font-weight:500}
+.cond{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cond label{font-size:13px;color:var(--sub)}
+.cond input{display:block;width:100%;min-height:44px;border:1px solid var(--edge);border-radius:4px;padding:4px 12px;font-size:16px;color:var(--ink);text-align:right;background:var(--panel)}
+.quote{border:1px solid var(--edge);border-top:3px solid var(--gold);background:var(--panel);padding:18px 24px;margin:10px 0;font-size:13.5px}
+.quote h3{font:700 20px/1.3 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;letter-spacing:.4em;text-align:center;margin:0 0 8px}
+.quote .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.quote .sum{align-items:baseline;border-bottom:2px solid var(--gold);padding:8px 0;margin-bottom:10px}.quote .sum b{font-size:24px;font-variant-numeric:tabular-nums}
+.fut table{width:100%;border-collapse:collapse}.fut td,.fut th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;font-weight:500}.fut th{color:var(--sub);white-space:nowrap}.fut .n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.fut .foot{position:sticky;bottom:-14px;background:var(--send);padding-bottom:14px;margin-top:auto}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){
+ body{height:auto;display:block}.top{height:auto;flex-wrap:wrap;gap:8px;padding:10px 16px}.top .sp{display:none}.demo{flex-basis:100%;text-align:left;order:9}.top .line-btn{flex:1;padding:7px 8px;font-size:14px}.head .act{margin:0;width:100%}.head .act .line-btn{width:100%}
+.brand{flex:1}.modes button{min-width:52px}
+ .cond{grid-template-columns:1fr}.fut .foot{bottom:0}
+ .head{padding-left:16px;padding-right:16px}.work{display:block}.src,.req{padding:14px 16px;border-right:0}.doc{height:240px;flex:none}.vs,.facts{grid-template-columns:1fr}
+ textarea{height:300px;flex:none}.foot{flex-wrap:wrap;position:sticky;bottom:0;background:var(--send);padding:10px 0}.foot .main,.foot .line-btn{width:100%;order:-1}.foot .sub{display:none}.due button{flex:1}.due b,.due input{flex-basis:100%}dialog .acts .main{padding:12px 18px}.toast{font-size:13px;padding:2px 12px}
+}
 </style>
 </head>
 <body>
-
 <header class="top">
-  <div class="brand">見積受付ボード<small>株式会社野口製作所 様</small></div>
-  <div class="views" role="group" aria-label="見る範囲">
-    <button data-view="now" aria-pressed="true">今回<span class="lg">（第1段階）</span></button>
-    <button data-view="future" aria-pressed="false">この先<span class="lg">（第2・第3段階）</span></button>
-  </div>
-  <div class="addr">転送先 <code>uketsuke@example.jp</code>（見本）</div>
-  <button class="sim" id="sim">見積依頼を転送してみる</button>
+  <span class="brand">見積受付ボード</span>
+  <div class="modes" role="group" aria-label="見る範囲"><button data-mode="now" aria-pressed="true">今回</button><button data-mode="next" aria-pressed="false">この先</button></div>
+  <button class="line-btn" id="openList"></button>
+  <span class="sp"></span>
+  <span class="demo">すべて架空の見本です。実際には送信・入力されません。<br>見積依頼のメールの転送先：uketsuke@example.jp（例）</span>
+  <button class="line-btn" id="sim">見積依頼を転送してみる</button>
 </header>
-<div class="demo"><b>まず右上の「見積依頼を転送してみる」を押してください。</b>お客様のメールが届いてから、外注先への依頼文ができるまでを見られます。見本なので、案件・会社名・外注先はすべて架空です。メールは送られず、JUST.DBにも入力されません。</div>
-
-<div class="wrap">
-  <aside class="list" aria-label="案件一覧">
-    <div class="filters" role="group" aria-label="状態で絞り込む">
-      <button data-f="all" aria-pressed="true">すべて</button>
-      <button data-f="check" aria-pressed="false">確認待ち</button>
-      <button data-f="sent" aria-pressed="false">送信済み</button>
-      <button data-f="jdb" aria-pressed="false">JUST.DB入力済み</button>
-    </div>
-    <div class="items" id="items"></div>
-  </aside>
-
-  <main class="detail" id="detail"></main>
-</div>
-
-<section id="future" aria-label="この先（第2・第3段階）のイメージ">
-  <div class="fut">
-    <div class="fut-lead">
-      <h1>この先、ここまで行けます</h1>
-      <p>第1段階を使っていただいた後に進める、第2・第3段階のイメージです。<b>今回の第1段階（税込37,950円）には含みません。</b>進めるかどうかは、第1段階を使ってみてから決めていただけます。</p>
-      <div class="road">
-        <div class="now"><b>✓ 第1段階（今回）</b>転送 → 要点の整理 → 外注先の候補と依頼文 → 送信・JUST.DBへの入力</div>
-        <div class="next"><b>第2段階</b>外注先の回答を集めて、案件を管理（JUST.DBの置き換え）</div>
-        <div class="next"><b>第3段階</b>回答と社内の条件から、見積書の下書きを作る</div>
-      </div>
-    </div>
-
-    <div class="head" style="margin-bottom:12px">
-      <h1>ブラケット　SPCC 順送</h1>
-      <span class="pill s-sent">外注先の回答がそろいました</span>
-      <div class="sub">Q-0147　B精機（架空）　技術課 中村様　／　月5,000個　／　お客様への回答 12/25まで</div>
-    </div>
-
-    <div class="grid">
-      <section class="card full">
-        <h2><span class="stage">第2段階</span>外注先からの回答 <span class="ai">AI</span> が返信メールから読み取って並べる</h2>
-        <table class="ans" id="ansTable"></table>
-        <p class="src">外注先から返ってきたメールを、受付用アドレスへ転送するだけで、単価・納期がこの表に入ります。使う外注先を選ぶのは御社です。</p>
-      </section>
-
-      <section class="card full">
-        <h2><span class="stage">第3段階</span>見積書の下書き　<span class="ai">AI</span> が計算し、<span class="you">御社</span> が金額を決める</h2>
-        <div class="cond">
-          <label>材料費（1個あたり・円）<input type="number" step="0.1" min="0" id="cMat" value="6.5"></label>
-          <label>プレス加工費（1個あたり・円）<input type="number" step="0.1" min="0" id="cPress" value="5.0"></label>
-          <label>管理費・利益（％）<input type="number" step="1" min="0" id="cRate" value="15"></label>
-        </div>
-        <div class="actions" style="margin-top:0">
-          <button class="btn primary" id="mkQuote">見積書の下書きを作る</button>
-          <span class="hint">数字を変えると、下書きもすぐ変わります</span>
-        </div>
-        <div id="quoteBox"><div class="ghost">ボタンを押すと、ここに見積書の下書きが出ます</div></div>
-      </section>
-    </div>
-  </div>
-</section>
-
-<div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div></div>
-
+<div class="head" id="head"></div>
+<main class="work">
+  <section class="src" aria-label="届いた資料" id="src"></section>
+  <section class="req" aria-label="外注先への依頼" id="req"></section>
+</main>
+<dialog id="list" aria-label="案件一覧"><div class="in"><h2>案件一覧</h2><input id="find" type="search" placeholder="品名・会社名・番号・状態で探す" aria-label="案件を探す"><div id="items"></div></div></dialog>
+<dialog id="box"><div class="in" id="boxIn"></div></dialog>
+<dialog id="zoom" aria-label="図面の拡大"><div class="in" id="zoomIn"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
-
 <script>
-const STATUS = {
-  new:  {label:"新着",           cls:"s-new"},
-  check:{label:"依頼文の確認待ち", cls:"s-check"},
-  sent: {label:"外注先へ送信済み", cls:"s-sent"},
-  jdb:  {label:"JUST.DBへ入力済み", cls:"s-db"}
-};
-const FROM = "uketsuke@example.jp", ME = "野口";
-
-const VENDORS = {
-  "めっき":  [{n:"メッキ工場A（架空）", p:"鈴木様", m:"a-plating@example.jp"},{n:"表面処理B（架空）", p:"高橋様", m:"b-surface@example.jp"}],
-  "熱処理":  [{n:"熱処理C（架空）", p:"田中様", m:"c-heat@example.jp"},{n:"焼入れD（架空）", p:"伊藤様", m:"d-quench@example.jp"}],
-  "バレル研磨":[{n:"研磨E（架空）", p:"渡辺様", m:"e-polish@example.jp"}]
-};
-
-let cases = [
-  {
-    id:"Q-0148", at:"12/19 08:42", status:"check",
-    title:"センサーカバー　SUS304 深絞り", from:"A電子工業（架空）　購買部 佐藤様",
-    mail:"いつもお世話になっております。\n添付図面の部品について、お見積りをお願いいたします。\n数量：試作 20個、量産 月3,000個（予定）\n希望納期：試作は2月上旬\n表面処理は図面の指示どおりです。",
-    file:"SC-220_rev2.pdf",
-    facts:[["品名","センサーカバー SC-220"],["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["表面処理","ニッケルめっき"],["熱処理","なし"],["公差","一般公差 JIS B 0405 中級",true],["希望納期","試作 2月上旬"]],
-    procs:[{name:"めっき", spec:"ニッケルめっき 3〜5µm", why:"図面の注記「Niめっき 3〜5µm」より"}],
-    pick:{"めっき":[0]}
-  },
-  {
-    id:"Q-0147", at:"12/18 16:10", status:"sent",
-    title:"ブラケット　SPCC 順送", from:"B精機（架空）　技術課 中村様",
-    mail:"お世話になります。\n図面のブラケットについて、月5,000個でのお見積りをお願いします。\n熱処理後に三価クロメートの指定があります。\n回答は12月25日までにいただけると助かります。",
-    file:"BRK-15.pdf",
-    facts:[["品名","ブラケット BRK-15"],["材質","SPCC"],["板厚","t1.6"],["数量","月5,000個"],["表面処理","三価クロメート"],["熱処理","浸炭焼入れ（硬さ指定は図面で読めず）",true],["希望納期","回答 12/25まで"]],
-    procs:[{name:"熱処理", spec:"浸炭焼入れ（硬さは図面をご確認ください）", why:"本文「熱処理後に」と図面の注記より"},{name:"めっき", spec:"亜鉛めっき 三価クロメート", why:"本文「三価クロメート」より"}],
-    pick:{"熱処理":[0,1],"めっき":[0,1]},
-    sent:[{at:"12/18 17:05", by:"野口", proc:"熱処理", n:"熱処理C（架空）", m:"c-heat@example.jp"},{at:"12/18 17:05", by:"野口", proc:"熱処理", n:"焼入れD（架空）", m:"d-quench@example.jp"},{at:"12/18 17:05", by:"野口", proc:"めっき", n:"メッキ工場A（架空）", m:"a-plating@example.jp"},{at:"12/18 17:05", by:"野口", proc:"めっき", n:"表面処理B（架空）", m:"b-surface@example.jp"}]
-  },
-  {
-    id:"Q-0146", at:"12/17 11:25", status:"sent",
-    title:"シールドケース　洋白 単発", from:"C通信機（架空）　購買 小林様",
-    mail:"添付の部品、試作10個のお見積りをお願いします。",
-    file:"SH-03.pdf",
-    facts:[["品名","シールドケース SH-03"],["材質","洋白 C7701"],["板厚","t0.2"],["数量","試作10個"],["表面処理","なし"],["熱処理","なし"],["希望納期","記載なし",true]],
-    procs:[{name:"バレル研磨", spec:"バリ取り（バレル研磨）", why:"図面の注記「バリなきこと」より"}],
-    pick:{"バレル研磨":[0]},
-    sent:[{at:"12/17 13:02", by:"野口", proc:"バレル研磨", n:"研磨E（架空）", m:"e-polish@example.jp"}]
-  },
-  {
-    id:"Q-0145", at:"12/16 09:03", status:"jdb",
-    title:"端子　C5191 順送", from:"D電装（架空）　調達 加藤様",
-    mail:"月20,000個の見積をお願いします。錫めっきです。",
-    file:"T-118.pdf",
-    facts:[["品名","端子 T-118"],["材質","りん青銅 C5191"],["板厚","t0.3"],["数量","月20,000個"],["表面処理","リフロー錫めっき"],["熱処理","なし"],["希望納期","1月中に回答"]],
-    procs:[{name:"めっき", spec:"リフロー錫めっき", why:"本文「錫めっき」より"}],
-    pick:{"めっき":[0]},
-    sent:[{at:"12/16 10:20", by:"野口", proc:"めっき", n:"メッキ工場A（架空）", m:"a-plating@example.jp"}],
-    db:{at:"12/16 10:25", by:"野口"}
-  }
-];
-
-const NEWCASE = {
-  id:"Q-0149", at:"いま", status:"new",
-  title:"ハウジング　SUS430 深絞り", from:"E計装（架空）　設計 山本様",
-  mail:"はじめてご連絡いたします。\n添付図面のハウジングについて、試作5個と量産（月1,000個）のお見積りをお願いできますでしょうか。\n焼鈍とバレル研磨が必要になると思います。",
-  file:"HS-7.pdf",
-  facts:[["品名","ハウジング HS-7"],["材質","SUS430"],["板厚","t0.8"],["数量","試作5個／量産 月1,000個"],["表面処理","バレル研磨"],["熱処理","焼鈍"],["希望納期","記載なし",true]],
-  procs:[{name:"熱処理", spec:"焼鈍", why:"本文「焼鈍」より"},{name:"バレル研磨", spec:"バレル研磨", why:"本文「バレル研磨」より"}],
-  pick:{"熱処理":[0],"バレル研磨":[0]}
-};
-
-let current = cases[0].id, filter = "all", tab = 0, simCount = 0;
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2600); }
-
-function renderList(){
-  const box = $("#items");
-  const shown = cases.filter(c => filter==="all" || (filter==="check" ? (c.status==="check"||c.status==="new") : c.status===filter));
-  box.innerHTML = shown.map(c => `
-    <button class="item ${c._fresh?'new':''}" data-id="${c.id}" aria-current="${c.id===current}">
-      <div class="row1"><span>${c.id}　${c.at}</span><span class="pill ${STATUS[c.status].cls}">${STATUS[c.status].label}</span></div>
-      <div class="ttl">${esc(c.title)}</div>
-      <div class="who">${esc(c.from)}</div>
-    </button>`).join("") || `<p class="empty">この状態の案件はありません</p>`;
-  cases.forEach(c => c._fresh=false);
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ST={new:"新着",check:"依頼文の確認待ち",sent:"外注先へ送信済み",jdb:"JUST.DBへ入力済み"};
+const V={
+ "めっき":[{n:"メッキ工場A（架空）",p:"鈴木様",m:"a-plating@example.jp",k:"ニッケル・錫に対応。少量も可"},{n:"表面処理B（架空）",p:"高橋様",m:"b-surface@example.jp",k:"ニッケル・亜鉛に対応。量産向き"}],
+ "熱処理":[{n:"熱処理C（架空）",p:"田中様",m:"c-heat@example.jp",k:"浸炭・焼鈍に対応。試作も可"},{n:"焼入れD（架空）",p:"伊藤様",m:"d-quench@example.jp",k:"浸炭・焼入れに対応。量産向き"}],
+ "バレル研磨":[{n:"研磨E（架空）",p:"渡辺様",m:"e-polish@example.jp",k:"薄板の小物が得意"}]};
+const NEW={at:"たった今",name:"ハウジング HS-7",from:"E計装（架空）　設計 山本様",file:"HS-7.pdf",d:"cup",mat:"SUS430",t:"0.8",memo:"",
+ mail:"はじめてご連絡いたします。\n添付図面のハウジングについて、試作5個と量産（月1,000個）のお見積りをお願いできますでしょうか。\n焼鈍とバレル研磨が必要になると思います。",
+ f:[["材質","SUS430"],["板厚","t0.8"],["数量","試作5個／量産 月1,000個"],["希望納期","記載なし",1,"メールにも図面にも書かれていません"]],
+ procs:[{n:"熱処理",s:"焼鈍",src:"mail",q:"焼鈍とバレル研磨"},{n:"バレル研磨",s:"バレル研磨",src:"mail",q:"焼鈍とバレル研磨"}],pick:{"熱処理":[0],"バレル研磨":[0]}};
+const past=(m,at)=>({m,at});
+let cases=[
+ {id:"Q-0148",at:"12/19 08:42",name:"センサーカバー SC-220",from:"A電子工業（架空）　購買部 佐藤様",file:"SC-220_rev2.pdf",d:"cup",mat:"SUS304",t:"0.5",memo:"Niめっき 3〜5µm",
+  mail:"いつもお世話になっております。\n添付図面の部品について、お見積りをお願いいたします。\n数量：試作 20個、量産 月3,000個（予定）\n希望納期：試作は2月上旬\n表面処理は図面の指示どおりです。",
+  f:[["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["希望納期","試作 2月上旬"],["公差","JIS B 0405 中級",1,"図面に個別の公差が無く、一般公差だけが書かれています"]],
+  procs:[{n:"めっき",s:"ニッケルめっき 3〜5µm",src:"zu",q:"Niめっき 3〜5µm"}],pick:{"めっき":[0]}},
+ {id:"Q-0147",at:"12/18 16:10",name:"ブラケット BRK-15",from:"B精機（架空）　技術課 中村様",file:"BRK-15.pdf",d:"bracket",mat:"SPCC",t:"1.6",memo:"浸炭焼入れ",
+  mail:"お世話になります。\n図面のブラケットについて、月5,000個でのお見積りをお願いします。\n熱処理後に三価クロメートの指定があります。\n回答は12月25日までにいただけると助かります。",
+  f:[["材質","SPCC"],["板厚","t1.6"],["数量","月5,000個"],["ご回答","12/25まで"],["硬さ","図面で読めず",1,"図面の文字がかすれていて読み取れません"]],
+  procs:[{n:"熱処理",s:"浸炭焼入れ（硬さは図面をご確認ください）",src:"mail",q:"熱処理後に"},{n:"めっき",s:"亜鉛めっき 三価クロメート",src:"mail",q:"三価クロメート"}],pick:{"熱処理":[0,1],"めっき":[1]},due:"2026-12-22",
+  sent:[past("c-heat@example.jp","12/18 17:05"),past("d-quench@example.jp","12/18 17:05"),past("b-surface@example.jp","12/18 17:05")]},
+ {id:"Q-0145",at:"12/16 09:03",name:"端子 T-118",from:"D電装（架空）　調達 加藤様",file:"T-118.pdf",d:"bracket",mat:"C5191",t:"0.3",memo:"",
+  mail:"月20,000個の見積をお願いします。錫めっきです。",f:[["材質","りん青銅 C5191"],["板厚","t0.3"],["数量","月20,000個"],["希望納期","記載なし",1,"メールにも図面にも書かれていません"]],
+  procs:[{n:"めっき",s:"リフロー錫めっき",src:"mail",q:"錫めっき"}],pick:{"めっき":[0]},due:"2026-12-18",sent:[past("a-plating@example.jp","12/16 10:20")],db:"12/16 10:25"}];
+let cur=cases[0],view="zu",hit="",tab="",seq=148;
+const pad=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function ahead(biz,n){const d=new Date();if(biz){while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}}else d.setDate(d.getDate()+n);return iso(d)}
+const jp=s=>{const [,m,d]=s.split("-");return `${+m}月${+d}日`},BLANK="＿月＿日";
+const WAIT=10,sentAt=(c,m)=>(c.hold||[]).includes(m)?"wait":((c.sent||[]).find(x=>x.m===m)||{}).at;
+let job=null,opened=0;
+const chosen=c=>c.procs.flatMap(p=>(c.pick[p.n]||[]).map(i=>({p,v:V[p.n][i]})));
+const rest=c=>chosen(c).filter(x=>!sentAt(c,x.v.m));
+const state=c=>c.reading?"new":!(c.sent||[]).length?"check":c.db?"jdb":"sent";
+const get=(c,k)=>(c.f.find(x=>x[0]===k)||[])[1]||"";
+function draft(c,x){const w=get(c,"希望納期");return `${x.v.n}\n${x.v.p}\n\nいつもお世話になっております。野口製作所の野口です。\n下記の部品の${x.p.n}について、お見積りをお願いできますでしょうか。\n図面を添付いたします。\n\n品名：${c.name}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n内容：${x.p.s}\n数量：${get(c,"数量")}${w?`\n希望納期：${w==="記載なし"?"未定":w}`:""}\n\nお手数ですが、${c.due?jp(c.due):BLANK}までにご回答いただけますと幸いです。\nよろしくお願いいたします。`}
+const text=(c,x)=>(c.ed||{})[x.v.m]??draft(c,x);
+function setDue(v){const c=cur;c.err="";const a=(c.due?jp(c.due):BLANK)+"まで";c.due=v;const b=(v?jp(v):BLANK)+"まで";for(const k in c.ed||{})if(!sentAt(c,k))c.ed[k]=c.ed[k].replace(a,b);render();const t=$("#draft");if(t&&v)t.scrollTop=t.scrollHeight}
+function commit(){if(!job)return;const {c,ms,t}=job;clearInterval(t);job=null;const a=now();c.sent=[...(c.sent||[]),...ms.map(m=>past(m,a))];c.hold=null;render();toast(`${ms.length}社へ送信しました（見本のため、実際には送られません）`)}
+function undo(){if(!job)return;clearInterval(job.t);job.c.hold=null;cur=job.c;mode="now";job=null;render();toast("送信を取り消しました。文面はそのまま残っています")}
+function hold(c,ms){commit();c.hold=ms;let n=WAIT;const e=$("#toast");clearTimeout(e.h);e.innerHTML=`<span></span><button class="undo">取り消す</button>`;const show=()=>{const f=$(".foot .undo");e.firstChild.textContent=`${ms.length}社へ送信します（あと${n}秒）`;if(f)f.textContent=`送信を取り消す（あと${n}秒）`;e.classList.toggle("on",!f)};job={c,ms,t:setInterval(()=>{if(--n<=0)commit();else show()},1000)};render();show()}
+function toast(t){if(job)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove("on"),2600)}
+function drawing(c){
+ const L='stroke="currentColor" fill="none"',D='stroke="currentColor" stroke-opacity=".6" stroke-width=".7" fill="none"',T=(x,y,s,a="middle",z=11)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" fill="currentColor">${esc(s)}</text>`;
+ const body=c.d==="cup"?
+ `<g ${L} stroke-width="1.6"><circle cx="150" cy="118" r="62"/><circle cx="150" cy="118" r="44"/><circle cx="150" cy="118" r="10"/><path d="M270 72h16v78q0 10 10 10h88q10 0 10-10V72h16M270 77h11v75q0 13 13 13h92q13 0 13-13V77h11M270 72v5M410 72v5"/></g>
+ <g ${D}><path d="M80 118h140M150 48v140M340 60v118" stroke-dasharray="14 3 3 3"/><path d="M286 40v26M394 40v26M286 46h108M424 72v93M414 72h16M396 165h34M106 124v78M194 124v78M106 196h88"/></g>${T(340,41,"φ36")}${T(436,122,"18","start")}${T(150,212,"φ30")}${T(196,60,"φ8 穴","start")}<path d="M157 110L192 64" ${D}/>`:
+ `<g ${L} stroke-width="1.6"><path d="M60 80h140v76H60z"/><circle cx="88" cy="118" r="9"/><circle cx="172" cy="118" r="9"/><path d="M120 80v76M126 80v76"/><path d="M280 160h74q8 0 8-8V70h7v84q0 13-13 13h-76z"/></g>
+ <g ${D}><path d="M60 74V48M200 74V48M60 54h140M280 172v24M369 172v24M280 190h89M374 70h22M374 167h22M390 70v97"/><path d="M70 118h36M154 118h36M88 100v36M172 100v36" stroke-dasharray="8 3 2 3"/></g>${T(130,49,"52")}${T(324,207,"34")}${T(396,122,"28","start")}${T(104,150,"2-φ6","start")}`;
+ return `<svg viewBox="0 0 480 300" role="img" aria-label="${esc(c.name)}の図面（架空）"><rect x="8" y="8" width="464" height="284" fill="none" stroke="currentColor"/>${body}
+ ${c.memo?T(24,244,"注記　"+c.memo,"start",12):""}${T(24,264,"指示なき公差は JIS B 0405-m","start",10)}
+ <g ${L}><path d="M270 236h202M270 264h202M270 236v56M370 264v28"/></g>${T(280,255,c.name+"（架空）","start",12)}${T(280,283,"材質 "+c.mat,"start",11)}${T(380,283,"板厚 t"+c.t,"start",11)}</svg>`}
+function mailHtml(c){let h=esc(c.mail);if(hit){const q=esc(hit);h=h.replace(q,`<mark>${q}</mark>`)}return h}
+const ANS=[{p:"熱処理",s:"浸炭焼入れ",v:"熱処理C（架空）",y:4.2,d:10,at:"12/20"},{p:"熱処理",s:"浸炭焼入れ",v:"焼入れD（架空）",y:3.8,d:14,at:"12/21"},{p:"めっき",s:"亜鉛めっき 三価クロメート",v:"表面処理B（架空）",y:2.6,d:7,at:"12/20"},{p:"めっき",s:"亜鉛めっき 三価クロメート",v:"メッキ工場A（架空）",y:2.9,d:5,at:"12/21"}];
+const use={"熱処理":1,"めっき":2},cost={mat:6.5,press:5,rate:15},QTY=5000,y1=n=>n.toLocaleString("ja-JP",{minimumFractionDigits:1,maximumFractionDigits:1}),y0=n=>Math.round(n).toLocaleString("ja-JP");
+let mode="now";
+function calc(){const h=ANS[use["熱処理"]],m=ANS[use["めっき"]],base=cost.mat+cost.press+h.y+m.y,unit=Math.round(base*(1+cost.rate/100)*10)/10;return{h,m,base,unit,days:Math.max(h.d,m.d)+7}}
+function quote(){const {h,m,base,unit,days}=calc(),d=new Date();$("#req").innerHTML=`<p class="stage"><b>第3段階　見積書の下書き</b>金額を決めるのは御社です</p>
+<div class="quote"><h3>御見積書</h3><div class="row"><span>B精機株式会社（架空）御中</span><span>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日　株式会社野口製作所</span></div><div class="row sum"><span>お見積金額（月${y0(QTY)}個・税抜）</span><b>${y0(unit*QTY)} 円</b></div>
+<table><tr><th>品名</th><td>ブラケット BRK-15<br>SPCC t1.6　浸炭焼入れ・亜鉛めっき 三価クロメート込み</td></tr><tr><th>単価</th><td>${y1(unit)} 円</td></tr><tr><th>納期</th><td>ご注文から約${days}日（初回）</td></tr><tr><th>有効期限</th><td>発行日から30日</td></tr></table></div>
+<details ${quote.open?"open":""}><summary>社内用の計算を見る（お客様には出ません）</summary><table>${[["材料費",cost.mat],["プレス加工費",cost.press],["熱処理　"+h.v,h.y],["めっき　"+m.v,m.y],["管理費・利益（"+cost.rate+"％）",unit-base],["単価",unit]].map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${y1(x[1])} 円</td></tr>`).join("")}</table></details>
+<div class="foot"><span class="more sub">下書きです。数字はすべて架空です</span><button class="main" id="reply">お客様への返信の下書きを見る</button></div>`;$("#req details").ontoggle=e=>quote.open=e.target.open}
+function future(){
+ $("#head").innerHTML=`<h1>ブラケット BRK-15</h1><span class="who">Q-0147　B精機（架空）　技術課 中村様　月5,000個</span><span class="st sent">外注先の回答がそろいました</span><span class="act who">この先のイメージです。<b>今回の第1段階（税込37,950円）には含みません</b></span>`;
+ $("#src").innerHTML=`<p class="stage"><b>第2段階　外注先からの回答</b>返信メールを転送すると、単価と納期が並びます</p>${["熱処理","めっき"].map(p=>`<h2>${ANS.find(a=>a.p===p).s}</h2><div class="vs" style="grid-template-columns:1fr">${ANS.map((a,i)=>a.p===p?`<label class="v"><input type="radio" name="use-${p}" data-use="${i}" ${use[p]===i?"checked":""}><span>${esc(a.v)}<small>納期 ${a.d}日　${a.at} 回答</small></span><span class="price">${y1(a.y)}<small>円／個</small></span></label>`:"").join("")}</div>`).join("")}
+ <h2>御社の条件</h2><div class="cond">${[["mat","材料費（円／個）",.1],["press","プレス加工費（円／個）",.1],["rate","管理費・利益（％）",1]].map(c=>`<label>${c[1]}<input type="number" min="0" step="${c[2]}" data-cost="${c[0]}" value="${cost[c[0]]}"></label>`).join("")}</div>`;quote()}
+function render(){
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+ for(const q of ["#src","#req"])$(q).classList.toggle("fut",mode==="next");
+ $("#src").setAttribute("aria-label",mode==="next"?"外注先からの回答":"届いた資料");$("#req").setAttribute("aria-label",mode==="next"?"見積書の下書き":"外注先への依頼");
+ const c=cur,s=state(c),r=rest(c),ch=chosen(c);
+ if(!ch.some(x=>x.v.m===tab))tab=ch[0]?ch[0].v.m:"";
+ const x=ch.find(y=>y.v.m===tab),wait=cases.filter(k=>["new","check"].includes(state(k))).length;
+ $("#openList").textContent=`☰　案件一覧　確認待ち ${wait}件`;if(mode==="next"){future();return}
+ 
+ $("#head").innerHTML=`<h1>${esc(c.name)}</h1><span class="who">${c.id}　${esc(c.from)}　${c.at}</span><span class="st ${s}">${ST[s]}</span><span class="act">${c.reading?"":c.db?`<span class="okay">✓ JUST.DBへ入力済み　${c.db}</span>`:'<button class="line-btn" id="db">JUST.DBへ入力</button>'}</span>`;
+ $("#src").innerHTML=`<div class="tabs" role="tablist"><button role="tab" data-view="zu" aria-selected="${view==="zu"}">図面</button><button role="tab" data-view="mail" aria-selected="${view==="mail"}">届いたメール</button>${view==="zu"?'<button class="zoom" id="big">図面を大きく見る</button>':""}</div>
+ <div class="doc">${view==="zu"?drawing(c):`<div class="mail">${mailHtml(c)}</div>`}</div>
+ <dl class="facts">${c.reading?"":c.f.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}${f[2]?'<span class="q" title="${esc(f[3])}">要確認</span>':""}</dd></div>`).join("")}</dl>`;
+ if(c.reading){$("#req").innerHTML='<p class="who">図面とメールを読んでいます…</p>';return}
+ $("#req").innerHTML=c.procs.map(p=>`<div class="proc"><h2>${esc(p.s.split("（")[0])}<button class="why" data-src="${p.src}" data-q="${esc(p.q)}">${p.src==="zu"?"図面の注記":"メール"}「${esc(p.q)}」より</button></h2><div class="vs">${V[p.n].map((v,i)=>{const a=sentAt(c,v.m);return `<label class="v"><input type="checkbox" data-p="${p.n}" data-i="${i}" ${(c.pick[p.n]||[]).includes(i)?"checked":""} ${a?"disabled":""}><span>${esc(v.n)}<small>${a?`<span class="done">${a==="wait"?"まもなく送信":"送信済み "+a}</span>`:esc(v.k)}</small></span></label>`}).join("")}</div></div>`).join("")+
+ (r.length?`<div class="due" id="due"><b>回答期限<span class="must">必須</span></b>${[["3営業日後",ahead(1,3)],["1週間後",ahead(0,7)]].map(([l,d])=>`<button data-due="${d}" aria-pressed="${c.due===d}">${l}</button>`).join("")}<input type="date" id="date" aria-label="回答期限の日付" value="${c.due||""}">${c.err==="due"?'<span class="err" role="alert">回答期限を選ぶと、送る内容の確認に進めます</span>':""}</div>`:"")+
+ (x?`<div class="letter"><div class="tabs" role="tablist">${ch.map(y=>`<button role="tab" data-tab="${y.v.m}" aria-selected="${y===x}">${esc(y.v.n.replace("（架空）",""))}宛て</button>`).join("")}${sentAt(c,x.v.m)?"":'<span class="edit">下の文はそのまま直せます</span>'}</div><textarea id="draft" aria-label="依頼文" ${sentAt(c,x.v.m)?"readonly":""}>${esc(text(c,x))}</textarea></div>`:'<p class="who letter">外注先を選ぶと、依頼文の案が出ます。</p>'+(c.err==="pick"?'<p class="err" role="alert">先に、上から外注先を選んでください</p>':""))+
+ `<div class="foot"><span class="more"><button class="txt" id="memo">共有メモ</button><button class="txt" id="log">記録</button></span>${r.length||!ch.length?`<span class="sub">次の画面で確かめてから送ります</span><button class="main" id="go">${r.length?r.length+"社へ送る内容を確認":"送る内容を確認"}</button>`:`${c.hold?'<button class="line-btn undo big">送信を取り消す</button>':'<span class="okay">✓ 選んだ外注先へ送信済み</span>'}${!c.hold&&cases.some(k=>k!==c&&state(k)==="check"&&!k.hold)?'<button class="line-btn" id="next">次の確認待ちへ</button>':""}`}</span></div>`;
 }
-
-function selected(c){
-  const out=[];
-  c.procs.forEach(p => (c.pick[p.name]||[]).forEach(i => out.push({proc:p.name, v:VENDORS[p.name][i]})));
-  return out;
-}
-
-function draftFor(c, s){
-  const qty = (c.facts.find(f=>f[0]==="数量")||[])[1];
-  return `${s.v.n}\n${s.v.p}\n\nいつもお世話になっております。野口製作所の野口です。\n\n下記の部品の${s.proc}について、お見積りをお願いできますでしょうか。\n図面を添付いたします。\n\n品名：${(c.facts.find(f=>f[0]==="品名")||[])[1]}\n材質・板厚：${(c.facts.find(f=>f[0]==="材質")||[])[1]}　${(c.facts.find(f=>f[0]==="板厚")||[])[1]}\n内容：${c.procs.find(p=>p.name===s.proc).spec}\n数量：${qty}\n\nお手数ですが、＿月＿日までにご回答いただけますと幸いです。\nよろしくお願いいたします。`;
-}
-
-function memoFor(c){
-  const g = k => (c.facts.find(f=>f[0]===k)||[])[1];
-  const q = c.facts.filter(f=>f[2]).map(f=>f[0]);
-  return `【見積依頼】${c.title}\n依頼元：${c.from}\n数量：${g("数量")}\n希望：${g("希望納期")}\n外注：${c.procs.map(p=>p.name).join("、")}\n${q.length?"要確認："+q.join("、"):"要確認：なし"}`;
-}
-
-function nowStr(){ const d=new Date(), z=n=>String(n).padStart(2,"0"); return `${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; }
-function sentTo(c,m){ return (c.sent||[]).some(x=>x.m===m); }
-function unsent(c){ return selected(c).filter(s=>!sentTo(c,s.v.m)); }
-function dbFields(c){
-  const g = k => (c.facts.find(f=>f[0]===k)||[])[1] || "";
-  const vs = (c.sent||[]).map(x=>x.n);
-  return [["案件番号",c.id],["受付日時",c.at],["依頼元",c.from],["品名",g("品名")],["材質",g("材質")],["板厚",g("板厚")],["数量",g("数量")],["表面処理",g("表面処理")],["熱処理",g("熱処理")],["希望納期",g("希望納期")],["外注先",vs.length?vs.join("、"):"（未送信）"]];
-}
-function subjectFor(c){ return `見積依頼：${(c.facts.find(f=>f[0]==="品名")||[])[1]}（${c.id}）`; }
-
-function renderDetail(){
-  const c = cases.find(x=>x.id===current), d = $("#detail");
-  if(!c){ d.innerHTML = `<p class="empty">左の一覧から案件を選んでください</p>`; return; }
-  const sel = selected(c); if(tab>=sel.length) tab=0;
-  const stepIdx = {new:1, check:2, sent:4, jdb:5}[c.status];
-  const steps = ["受付","要点の整理","依頼文の確認","外注先へ送信","JUST.DBへ入力"];
-  const rest = unsent(c);
-  d.innerHTML = `
-    <button class="btn back" id="back">← 一覧へ戻る</button>
-    <div class="head">
-      <h1>${esc(c.title)}</h1>
-      <span class="pill ${STATUS[c.status].cls}">${STATUS[c.status].label}</span>
-      <div class="sub">${c.id}　${esc(c.from)}　受付 ${c.at}</div>
-    </div>
-    <div class="steps">${steps.map((s,i)=>`<span class="${i<stepIdx?'done':i===stepIdx?'cur':''}">${i<stepIdx?'✓ ':''}${s}</span>`).join("")}</div>
-
-    <div class="grid">
-      <section class="card">
-        <h2>図面とメールから読み取った要点 <span class="ai">AI</span></h2>
-        <dl class="facts">${c.facts.map(f=>`<dt>${f[0]}</dt><dd>${esc(f[1])}${f[2]?'<span class="q">要確認</span>':''}</dd>`).join("")}</dl>
-      </section>
-      <section class="card">
-        <h2>届いたメール</h2>
-        <div class="mail">${esc(c.mail)}</div>
-        <div class="att">
-          <span class="file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg> ${esc(c.file)}</span>
-          <span class="hint">添付の図面は、外注先への依頼メールに自動で付きます</span>
-        </div>
-      </section>
-
-      <section class="card full">
-        <h2>外に頼む加工と外注先　<span class="ai">AI</span> が候補を出し、<span class="you">御社</span> が選ぶ</h2>
-        <div class="proc">${c.procs.map(p=>`
-          <div class="p">
-            <div class="name">${p.name}</div>
-            <div class="why">${esc(p.why)}</div>
-            <div class="vendors">${VENDORS[p.name].map((v,i)=>`
-              <label><input type="checkbox" data-proc="${p.name}" data-i="${i}" ${(c.pick[p.name]||[]).includes(i)?'checked':''}> ${esc(v.n)} <small>${esc(v.p)}</small></label>`).join("")}
-            </div>
-          </div>`).join("")}
-        </div>
-      </section>
-
-      <section class="card full">
-        <h2>外注先への見積依頼文　<span class="ai">AI</span> が案を作り、<span class="you">御社</span> が直して送信ボタンを押す</h2>
-        ${sel.length ? `
-        <div class="tabs" role="tablist">${sel.map((s,i)=>`<button role="tab" data-tab="${i}" aria-selected="${i===tab}">${sentTo(c,s.v.m)?'✓ ':''}${esc(s.v.n)}</button>`).join("")}</div>
-        <div class="to">宛先：${esc(sel[tab].v.n)}　${esc(sel[tab].v.m)}（外注先の一覧に登録済み）　／　添付：${esc(c.file)}　／　回答期限は御社で入れてください${sentTo(c,sel[tab].v.m)?'　／　<b>送信済み</b>':''}</div>
-        <textarea id="draft" aria-label="依頼文">${esc(textFor(c, sel[tab]))}</textarea>
-        <div class="actions">
-          <button class="btn primary" id="toSend" ${rest.length?'':'disabled'}>${rest.length?`確認して送信する（${rest.length}社）`:'選んだ外注先へ送信済み'}</button>
-          <button class="btn" id="copy">本文をコピー</button>
-        </div>
-        <div class="from">送信元：受付用アドレス <code>${FROM}</code>　／　宛先は外注先の一覧に登録した相手だけです。押すと、宛先・本文・添付を並べた確認画面が出ます</div>` : `<p class="hint">外注先を1つ以上選ぶと、依頼文の案が出ます。</p>`}
-      </section>
-
-      <section class="card full">
-        <h2>JUST.DBへの入力　<span class="ai">AI</span> が項目をそろえ、<span class="you">御社</span> がボタンで入力</h2>
-        <dl class="facts db">${dbFields(c).map(f=>`<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl>
-        <div class="actions">
-          ${c.db ? `<button class="btn" disabled>JUST.DBへ入力済み</button><span class="hint">${esc(c.db.at)}　${esc(c.db.by)}が新しい案件として入力しました</span>`
-                 : `<button class="btn primary" id="toDb">JUST.DBへ入力</button><span class="hint">上の項目で、JUST.DBに新しい案件として入ります（項目は開始時に御社のJUST.DBに合わせます）</span>`}
-        </div>
-      </section>
-
-      ${(c.sent&&c.sent.length)||c.db ? `
-      <section class="card full">
-        <h2>この案件の記録</h2>
-        <ul class="log">
-          ${(c.sent||[]).map(x=>`<li><span class="when">${esc(x.at)}</span><span class="what">${esc(x.by)}が <b>${esc(x.n)}</b>（${esc(x.m)}）へ${esc(x.proc)}の見積依頼を送信　<span class="hint">送信元 ${FROM}</span></span></li>`).join("")}
-          ${c.db?`<li><span class="when">${esc(c.db.at)}</span><span class="what">${esc(c.db.by)}が JUST.DBへ新しい案件として入力</span></li>`:''}
-        </ul>
-      </section>` : ''}
-
-      <section class="card full">
-        <h2>社内向けの共有メモ <span class="ai">AI</span></h2>
-        <div class="memo">${esc(memoFor(c))}</div>
-        <div class="actions"><button class="btn" id="copymemo">メモをコピー</button></div>
-      </section>
-    </div>`;
-}
-
-function render(){ renderList(); renderDetail(); }
-function keyOf(c,s){ return c.id+"|"+s.v.m; }
-function textFor(c,s){ c.edits=c.edits||{}; return c.edits[keyOf(c,s)] ?? draftFor(c,s); }
-function saveEdit(){
-  const ta=$("#draft"); if(!ta) return;
-  const c=cases.find(x=>x.id===current), sel=selected(c); if(!sel[tab]) return;
-  c.edits=c.edits||{}; c.edits[keyOf(c,sel[tab])]=ta.value;
-}
-
-document.addEventListener("click", e => {
-  const it = e.target.closest(".item");
-  if(it){ saveEdit(); current = it.dataset.id; tab = 0; document.body.classList.add("show-detail"); render(); window.scrollTo(0,0); return; }
-  const f = e.target.closest("[data-f]");
-  if(f){ filter=f.dataset.f; document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed", b===f)); renderList(); return; }
-  const t = e.target.closest("[data-tab]");
-  if(t) saveEdit();
-  if(t){ tab=+t.dataset.tab; renderDetail(); return; }
-  if(e.target.id==="back"){ document.body.classList.remove("show-detail"); return; }
-  if(e.target.id==="copy"){ navigator.clipboard?.writeText($("#draft").value); toast("依頼文をコピーしました"); return; }
-  if(e.target.id==="copymemo"){ const c=cases.find(x=>x.id===current); navigator.clipboard?.writeText(memoFor(c)); toast("共有メモをコピーしました"); return; }
-  if(e.target.id==="toSend"){ saveEdit(); openSend(); return; }
-  if(e.target.id==="mCancel" || e.target.id==="modalBg"){ closeModal(); return; }
-  if(e.target.id==="mSend"){
-    const c=cases.find(x=>x.id===current), list=unsent(c), at=nowStr();
-    c.sent=c.sent||[];
-    list.forEach(s=>c.sent.push({at, by:ME, proc:s.proc, n:s.v.n, m:s.v.m}));
-    if(c.status==="new"||c.status==="check") c.status="sent";
-    closeModal(); render();
-    toast(`${list.length}社へ送信しました（見本のため、実際には送られません）`); return;
-  }
-  if(e.target.id==="toDb"){
-    const c=cases.find(x=>x.id===current);
-    c.db={at:nowStr(), by:ME}; c.status="jdb"; render();
-    toast(`JUST.DBに${dbFields(c).length}項目を入力しました（見本のため、実際には入力されません）`); return;
-  }
+const last=c=>c.db?`野口が${c.db}にJUST.DBへ入力`:(c.sent||[]).length?`野口が${c.sent[c.sent.length-1].at}に外注先へ送信`:"まだ誰も送っていません";
+function items(){const k=$("#find").value.trim().toLowerCase();$("#items").innerHTML=cases.filter(c=>(c.id+c.name+c.from+ST[state(c)]).toLowerCase().includes(k)).map(c=>`<button class="item" data-id="${c.id}" aria-current="${c===cur}"><span>${c.id}　${c.at}<i class="st ${state(c)}" style="font-style:normal">${ST[state(c)]}</i></span><b>${esc(c.name)}</b><span>${esc(c.from)}</span><span>${last(c)}${c.db&&state(c)!=="jdb"?"<i style=\"font-style:normal\">DB入力済み</i>":""}</span></button>`).join("")||'<p style="padding:0 22px">見つかりませんでした。</p>'}
+function box(h,w){$("#boxIn").innerHTML=h;const b=$("#box");b.classList.toggle("wide",!!w);if(!job)$("#toast").classList.remove("on");opened=Date.now();if(!b.open)b.showModal();b.scrollTop=0}
+const memo=c=>`【社内展開】${c.name}　${c.id}\n図面をご確認のうえ、金型と社内加工の見積もりをお願いします。\n\n依頼元：${c.from}\n図面：${c.file}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n数量：${get(c,"数量")}\n希望納期：${get(c,"希望納期")||"記載なし"}${get(c,"ご回答")?"\nお客様へのご回答："+get(c,"ご回答"):""}\n外に頼む加工：${c.procs.map(p=>p.s).join("、")}\n要確認：${c.f.filter(f=>f[2]).map(f=>f[0]).join("、")||"なし"}`;
+document.addEventListener("click",e=>{
+ const t=e.target,b=t.closest("button"),c=cur;
+ if(t.tagName==="DIALOG"){t.close();return}
+ if(!b)return;const d=b.dataset;
+ if(b.id==="openList"){$("#find").value="";items();$("#list").showModal()}
+ else if(d.mode){mode=d.mode;render();scrollTo(0,0)}
+ else if(b.id==="reply"){const {unit,days}=calc();box(`<h2>お客様への返信の下書き</h2><p>宛先：B精機（架空）中村様　／　添付：御見積書_Q-0147.pdf</p><textarea style="height:330px;border-top:1px solid var(--edge)" aria-label="返信の下書き">B精機株式会社（架空）\n技術課　中村様\n\nいつもお世話になっております。野口製作所の野口です。\nお問い合わせいただいたブラケット BRK-15 のお見積りをお送りします。\n\n単価：${y1(unit)}円（税抜）\n月${y0(QTY)}個の場合：${y0(unit*QTY)}円（税抜）\n納期：ご注文から約${days}日（初回）\n\n硬さの指定が図面から読み取れなかったため、ご指定があればお知らせください。\nご検討のほど、よろしくお願いいたします。</textarea><div class="acts"><button class="line-btn" data-close>閉じる</button><span class="who">この文はそのまま直せます</span></div>`)}
+ else if(d.id){mode="now";cur=cases.find(k=>k.id===d.id);view="zu";hit="";tab="";$("#list").close();render()}
+ else if(d.view){view=d.view;hit="";render()}
+ else if(d.src){view=d.src;hit=d.src==="mail"?d.q:"";render()}
+ else if(d.tab){tab=d.tab;render()}
+ else if(d.due)setDue(d.due);
+ else if(b.id==="big"){$("#zoomIn").innerHTML=drawing(c)+'<div class="acts"><button class="line-btn" data-close>閉じる</button></div>';$("#zoom").showModal()}
+ else if("close" in d)b.closest("dialog").close();
+ else if(b.id==="go"){const r=rest(c);if(!r.length){c.err="pick";render();return}if(r.some(x=>text(c,x).includes(BLANK))){c.err="due";render();$("#due button").focus();return}
+  const q=c.f.filter(f=>f[2]).map(f=>`<b>${f[0]}</b>　${esc(f[3])}`);
+  box(`<h2>この内容で${r.length}社へ送ります</h2><p class="who" style="margin:0 0 10px">送信元：uketsuke@example.jp（受付用アドレス）　宛先は、外注先の一覧に登録した会社だけです</p>${q.length?`<p class="note">要確認が${q.length}件残っています。${q.join("／")}</p>`:""}<div class="pair">${r.map(x=>`<div class="one"><p><b>${esc(x.v.n)}　${esc(x.v.p)}</b>　${esc(x.v.m)}</p><p>添付：${esc(c.file)}</p><pre>${esc(text(c,x))}</pre></div>`).join("")}</div><div class="acts"><button class="line-btn" data-close>戻って直す</button><button class="main" id="send">${r.length}社へ送信する</button></div>`,r.length>1)}
+ else if(b.id==="send"){if(Date.now()-opened<600)return;const ms=rest(c).map(x=>x.v.m);$("#box").close();hold(c,ms)}
+ else if(b.classList.contains("undo"))undo();
+ else if(b.id==="next"){cur=cases.find(k=>k!==c&&state(k)==="check"&&!k.hold);view="zu";hit="";tab="";render()}
+ else if(b.id==="db"){const rows=[["案件番号",c.id],["依頼元",c.from],["品名",c.name],...c.f.map(f=>[f[0],f[1]]),["外注の加工",c.procs.map(p=>p.s).join("、")],["外注先",(c.sent||[]).map(s=>Object.values(V).flat().find(v=>v.m===s.m).n).join("、")||"まだ送っていません"]];
+  box(`<h2>JUST.DBに新しい案件として入力します</h2><dl class="facts" style="grid-template-columns:1fr;font-size:14px">${rows.map(r=>`<div><dt style="flex-basis:6em">${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl><div class="acts"><button class="line-btn" data-close>戻る</button><button class="main" id="dbgo">入力する</button></div>`)}
+ else if(b.id==="dbgo"){c.db=now();$("#box").close();render();toast("JUST.DBへ入力しました（見本のため、実際には入力されません）")}
+ else if(b.id==="memo")box(`<h2>社内向けの共有メモ</h2><div class="one"><pre>${esc(memo(c))}</pre></div><div class="acts"><button class="line-btn" data-close>閉じる</button><button class="main" id="copy">コピー</button></div>`);
+ else if(b.id==="copy"){navigator.clipboard?.writeText(memo(c)).then(()=>toast("共有メモをコピーしました"),()=>toast("コピーできませんでした。文を選んでコピーしてください"));$("#box").close()}
+ else if(b.id==="log")box(`<h2>この案件の記録</h2>${[["受付",c.at],...(c.sent||[]).map(s=>[Object.values(V).flat().find(v=>v.m===s.m).n+"へ見積依頼を送信（野口）",s.at]),...(c.db?[["JUST.DBへ入力（野口）",c.db]]:[])].map(l=>`<div class="one"><p>${esc(l[1])}　${esc(l[0])}</p></div>`).join("")}<div class="acts"><button class="line-btn" data-close>閉じる</button></div>`);
+ else if(b.id==="sim"){mode="now";b.disabled=true;const n={...NEW,id:"Q-0"+(++seq),pick:JSON.parse(JSON.stringify(NEW.pick)),reading:true};cases.unshift(n);cur=n;view="mail";hit="";render();toast("uketsuke@example.jp に転送したメールが届きました");setTimeout(()=>{n.reading=false;b.disabled=false;b.textContent="もう一度転送してみる";render();toast("外注先の候補と依頼文ができました")},1900)}
 });
-
-function openSend(){
-  const c=cases.find(x=>x.id===current), list=unsent(c); if(!list.length) return;
-  $("#modal").innerHTML = `
-    <h2 id="mTitle">送信の確認</h2>
-    <p class="lead">次の${list.length}社へ送ります。送信元は受付用アドレス <code>${FROM}</code> です。宛先は外注先の一覧に登録した相手だけです。</p>
-    ${list.map(s=>`
-      <div class="one">
-        <dl>
-          <dt>宛先</dt><dd>${esc(s.v.n)}　${esc(s.v.p)}　${esc(s.v.m)}</dd>
-          <dt>件名</dt><dd>${esc(subjectFor(c))}</dd>
-          <dt>添付</dt><dd>${esc(c.file)}（図面）</dd>
-        </dl>
-        <div class="body">${esc(textFor(c,s))}</div>
-      </div>`).join("")}
-    <div class="actions">
-      <button class="btn" id="mCancel">戻って直す</button>
-      <button class="btn primary" id="mSend">送信する</button>
-    </div>`;
-  $("#modalBg").classList.add("on");
-  $("#mSend").focus();
-}
-function closeModal(){ $("#modalBg").classList.remove("on"); }
-document.addEventListener("keydown", e => { if(e.key==="Escape") closeModal(); });
-
-document.addEventListener("change", e => {
-  const cb = e.target.closest("input[type=checkbox][data-proc]");
-  if(!cb) return;
-  saveEdit();
-  const c = cases.find(x=>x.id===current), p=cb.dataset.proc, i=+cb.dataset.i;
-  c.pick[p] = c.pick[p]||[];
-  c.pick[p] = cb.checked ? [...new Set([...c.pick[p], i])] : c.pick[p].filter(x=>x!==i);
-  tab = 0; renderDetail();
-});
-
-$("#sim").addEventListener("click", () => {
-  const b=$("#sim"); b.disabled=true; b.textContent="読み取り中…";
-  toast("受付用アドレスにメールが届きました。図面を読んでいます");
-  setTimeout(() => {
-    const n = ++simCount, id = "Q-"+String(148+n).padStart(4,"0");
-    cases.unshift({...NEWCASE, id, pick:JSON.parse(JSON.stringify(NEWCASE.pick)), _fresh:true});
-    current = id; tab=0; filter="all";
-    document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed", x.dataset.f==="all"));
-    render(); toast("新しい案件を登録しました（新着）");
-    setTimeout(() => {
-      const c = cases.find(x=>x.id===id);
-      if(c && c.status==="new"){ c.status="check"; if(current===id) saveEdit(); render(); toast("外注先の候補と依頼文の案ができました（依頼文の確認待ち）"); }
-      b.disabled=false; b.textContent="もう一度転送してみる";
-    }, 1800);
-  }, 1800);
-});
-
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.use){use[ANS[t.dataset.use].p]=+t.dataset.use;quote();return}if(t.dataset.p){cur.err="";const a=cur.pick[t.dataset.p]||[],i=+t.dataset.i;cur.pick[t.dataset.p]=t.checked?[...a,i].sort():a.filter(k=>k!==i);if(t.checked)tab=V[t.dataset.p][i].m;render()}else if(t.id==="date")setDue(t.value)});
+document.addEventListener("input",e=>{if(e.target.dataset.cost){cost[e.target.dataset.cost]=Math.max(0,parseFloat(e.target.value)||0);quote();return}if(e.target.id==="draft"){cur.ed=cur.ed||{};cur.ed[tab]=e.target.value}else if(e.target.id==="find")items()});
 render();
-
-/* ===== この先（第2・第3段階）のイメージ ===== */
-const ANSWERS = [
-  {proc:"熱処理", spec:"浸炭焼入れ", v:"熱処理C（架空）", price:4.2, lead:"10日", at:"12/20 回答"},
-  {proc:"熱処理", spec:"浸炭焼入れ", v:"焼入れD（架空）", price:3.8, lead:"14日", at:"12/21 回答"},
-  {proc:"めっき", spec:"亜鉛めっき 三価クロメート", v:"表面処理B（架空）", price:2.6, lead:"7日", at:"12/20 回答"},
-  {proc:"めっき", spec:"亜鉛めっき 三価クロメート", v:"メッキ工場A（架空）", price:2.9, lead:"5日", at:"12/21 回答"}
-];
-const QTY = 5000;
-let use = {"熱処理":1, "めっき":2}, quoteOn = false;
-const yen = n => n.toLocaleString("ja-JP",{minimumFractionDigits:1,maximumFractionDigits:1});
-const yen0 = n => Math.round(n).toLocaleString("ja-JP");
-
-function renderAnswers(){
-  $("#ansTable").innerHTML = `<tr><th>加工</th><th>外注先</th><th class="num">単価（円/個）</th><th class="hide-sp">納期</th><th class="hide-sp">回答</th><th>使う</th></tr>` +
-    ANSWERS.map((a,i)=>`<tr class="${use[a.proc]===i?'best':''}"><td>${a.proc}<div class="src">${esc(a.spec)}</div></td><td>${esc(a.v)}</td><td class="num">${yen(a.price)}</td><td class="hide-sp">${a.lead}</td><td class="hide-sp">${a.at}</td>
-      <td><input type="radio" name="use-${a.proc}" data-use="${i}" ${use[a.proc]===i?'checked':''} aria-label="${esc(a.v)}を使う"></td></tr>`).join("");
-}
-
-function renderQuote(){
-  if(!quoteOn) return;
-  const num = id => Math.max(0, parseFloat($(id).value) || 0);
-  const mat = num("#cMat"), press = num("#cPress"), rate = num("#cRate");
-  const heat = ANSWERS[use["熱処理"]], plat = ANSWERS[use["めっき"]];
-  const base = mat + press + heat.price + plat.price;
-  const unit = Math.round(base * (1 + rate/100) * 10) / 10;
-  const rows = [["材料費（SPCC t1.6）", mat],["プレス加工（順送）", press],["熱処理（"+heat.spec+"）・"+heat.v, heat.price],["表面処理（"+plat.spec+"）・"+plat.v, plat.price],["管理費・利益（"+rate+"％）", unit - base]];
-  const leadDays = Math.max(parseInt(heat.lead), parseInt(plat.lead)) + 7;
-  $("#quoteBox").innerHTML = `
-    <div class="quote">
-      <h3>御見積書</h3>
-      <div class="q-meta"><span>見積番号 Q-0147</span><span>発行日 2026年12月22日</span></div>
-      <div class="q-parties">
-        <div class="to-co">B精機株式会社（架空）御中</div>
-        <div class="q-from">株式会社野口製作所<br><span>担当 野口</span></div>
-      </div>
-      <div>下記のとおり、お見積り申し上げます。</div>
-      <div class="sum"><span>お見積金額（月${QTY.toLocaleString()}個・税抜）</span><b>${yen0(unit*QTY)} 円</b></div>
-      <table>
-        <tr><th>品名</th><th style="width:18%">数量</th><th style="width:18%">単価（円）</th><th style="width:22%">金額（円）</th></tr>
-        <tr><td>ブラケット BRK-15<div class="src">SPCC t1.6　浸炭焼入れ・亜鉛めっき 三価クロメート込み</div></td><td class="num">${QTY.toLocaleString()}個／月</td><td class="num">${yen(unit)}</td><td class="num">${yen0(unit*QTY)}</td></tr>
-      </table>
-      <table class="q-terms">
-        <tr><th>納期</th><td>ご注文から約${leadDays}日（初回）</td></tr>
-        <tr><th>有効期限</th><td>発行日から30日</td></tr>
-        <tr><th>受け渡し</th><td>御社指定場所へ納品</td></tr>
-      </table>
-      <div class="stamp">下書きです。金額・条件は御社でご確認のうえ決めてください（見本の数字はすべて架空です）。</div>
-    </div>
-    <div class="inner">
-      <h3>社内用の計算（お客様には出ません）</h3>
-      <table>
-        <tr><th>項目</th><th style="width:34%">1個あたり（円）</th></tr>
-        ${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${yen(r[1])}</td></tr>`).join("")}
-        <tr><td><b>単価</b></td><td class="num"><b>${yen(unit)}</b></td></tr>
-      </table>
-    </div>
-    <div class="actions">
-      <button class="btn" id="qDl">PDFにする</button>
-      <button class="btn" id="qMail">お客様への返信の下書きを作る</button>
-    </div>
-    <div id="replyBox"></div>`;
-  if(replyOn) renderReply(unit, leadDays);
-}
-
-let replyOn = false;
-function renderReply(unit, leadDays){
-  const body = `B精機株式会社（架空）
-技術課　中村様
-
-いつもお世話になっております。野口製作所の野口です。
-先日お問い合わせいただいたブラケット BRK-15 のお見積りをお送りします。
-
-・単価：${yen(unit)}円（税抜）
-・月${QTY.toLocaleString()}個の場合：${yen0(unit*QTY)}円（税抜）
-・納期：ご注文から約${leadDays}日（初回）
-・有効期限：発行日から30日
-
-詳しくは添付の見積書をご覧ください。
-浸炭焼入れの硬さの指定が図面から読み取れなかったため、
-ご指定があればお知らせいただけますと幸いです。
-
-ご検討のほど、よろしくお願いいたします。`;
-  $("#replyBox").innerHTML = `
-    <div class="reply">
-      <h3>お客様への返信の下書き <span class="ai">AI</span> が案を作り、<span class="you">御社</span> が直して送る</h3>
-      <div class="src">宛先：B精機（架空）中村様　／　件名：Re: ブラケット BRK-15 お見積りの件　／　添付：御見積書_Q-0147.pdf</div>
-      <textarea class="draft" rows="16">${esc(body)}</textarea>
-      <div class="hint">見本なので、送信はされません。始めた後は、御社のメールの下書きに入ります。</div>
-    </div>`;
-}
-
-document.addEventListener("click", e => {
-  const v = e.target.closest("[data-view]");
-  if(v){
-    const fut = v.dataset.view==="future";
-    document.body.classList.toggle("mode-future", fut);
-    document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed", b===v));
-    window.scrollTo(0,0); return;
-  }
-  if(e.target.id==="mkQuote"){ quoteOn = true; renderQuote(); toast("見積書の下書きを作りました"); return; }
-  if(e.target.id==="qDl"){ toast("PDFにします（見本なので、実際には作られません）"); return; }
-  if(e.target.id==="qMail"){ replyOn = true; renderQuote(); $("#replyBox").scrollIntoView({behavior:"smooth", block:"start"}); toast("お客様への返信の下書きを作りました"); return; }
-});
-document.addEventListener("change", e => {
-  const r = e.target.closest("[data-use]");
-  if(r){ const i=+r.dataset.use; use[ANSWERS[i].proc]=i; renderAnswers(); renderQuote(); }
-});
-document.addEventListener("input", e => { if(e.target.closest(".cond")) renderQuote(); });
-renderAnswers();
 </script>
 </body>
 </html>
