@@ -99,6 +99,7 @@ dialog h2{font:700 20px/1.4 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;margin:
 dialog .acts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;position:sticky;bottom:0;background:var(--send);padding:12px 0 18px;margin-bottom:-22px}
 .one{border-top:1px solid var(--line);padding:12px 0}
 .one p{margin:0 0 2px}.one pre{font:inherit;font-size:13px;white-space:pre-wrap;background:var(--soft);padding:10px 14px;margin:8px 0 0}
+.chk{border:2px solid var(--gold);border-radius:4px;padding:8px 12px;margin:0 0 10px;flex:none}.chk p{margin:0 0 6px}.chk .btns{display:flex;gap:8px;flex-wrap:wrap}.chk .btns button{flex:1 1 240px;white-space:normal}.chk.ok{border-width:1px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px}.sentbox{background:var(--navy);border:2px solid var(--gold);border-radius:4px;padding:12px 16px;margin:0 0 12px;flex:none}.sentbox b{display:block;font-size:20px;color:#fff}
 .note{background:var(--warn);color:var(--warnink);padding:8px 12px;border-radius:4px;margin:0 0 10px}
 #list{border-top:0;margin:0;height:100vh;max-height:none;width:min(400px,92vw);border-radius:0}
 #list .in{padding:18px 0}
@@ -141,7 +142,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;t
   <button class="line-btn" id="openList"></button>
   <span class="sp"></span>
   <span class="demo">すべて架空の見本です。実際には送信・入力されません。<br>見積依頼のメールの転送先：uketsuke@example.jp（例）</span>
-  <button class="line-btn" id="sim">見積依頼を転送してみる</button>
+  <button class="line-btn" id="sim">お試し：新しい依頼が届く</button>
 </header>
 <div class="head" id="head"></div>
 <main class="work">
@@ -167,7 +168,7 @@ const past=(m,at)=>({m,at});
 let cases=[
  {id:"Q-0148",at:"12/19 08:42",name:"センサーカバー SC-220",from:"A電子工業（架空）　購買部 佐藤様",file:"SC-220_rev2.pdf",d:"cup",mat:"SUS304",t:"0.5",memo:"Niめっき 3〜5µm",
   mail:"いつもお世話になっております。\n添付図面の部品について、お見積りをお願いいたします。\n数量：試作 20個、量産 月3,000個（予定）\n希望納期：試作は2月上旬\n表面処理は図面の指示どおりです。",
-  f:[["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["希望納期","試作 2月上旬"],["公差","JIS B 0405 中級",1,"図面に個別の公差が無く、一般公差だけが書かれています"]],
+  f:[["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["希望納期","試作 2月上旬"],["公差","JIS B 0405 中級",1,"寸法のずれをどこまで許すかの指定が、図面全体の一般的な値（一般公差）だけです"]],
   procs:[{n:"めっき",s:"ニッケルめっき 3〜5µm",src:"zu",q:"Niめっき 3〜5µm"}],pick:{"めっき":[0]}},
  {id:"Q-0147",at:"12/18 16:10",name:"ブラケット BRK-15",from:"B精機（架空）　技術課 中村様",file:"BRK-15.pdf",d:"bracket",mat:"SPCC",t:"1.6",memo:"浸炭焼入れ",
   mail:"お世話になります。\n図面のブラケットについて、月5,000個でのお見積りをお願いします。\n熱処理後に三価クロメートの指定があります。\n回答は12月25日までにいただけると助かります。",
@@ -193,7 +194,7 @@ const text=(c,x)=>(c.ed||{})[x.v.m]??draft(c,x);
 function setDue(v){const c=cur;c.err="";const a=(c.due?jp(c.due):BLANK)+"まで";c.due=v;const b=(v?jp(v):BLANK)+"まで";for(const k in c.ed||{})if(!sentAt(c,k))c.ed[k]=c.ed[k].replace(a,b);render();const t=$("#draft");if(t&&v)t.scrollTop=t.scrollHeight}
 function commit(){if(!job)return;const {c,ms,t}=job;clearInterval(t);job=null;const a=now();c.sent=[...(c.sent||[]),...ms.map(m=>past(m,a))];c.hold=null;render();toast(`${ms.length}社へ送信しました（見本のため、実際には送られません）`)}
 function undo(){if(!job)return;clearInterval(job.t);job.c.hold=null;cur=job.c;mode="now";job=null;render();toast("送信を取り消しました。文面はそのまま残っています")}
-function hold(c,ms){commit();c.hold=ms;let n=WAIT;const e=$("#toast");clearTimeout(e.h);e.innerHTML=`<span></span><button class="undo">取り消す</button>`;const show=()=>{const f=$(".foot .undo");e.firstChild.textContent=`${ms.length}社へ送信します（あと${n}秒）`;if(f)f.textContent=`送信を取り消す（あと${n}秒）`;e.classList.toggle("on",!f)};job={c,ms,t:setInterval(()=>{if(--n<=0)commit();else show()},1000)};render();show()}
+function hold(c,ms){commit();c.hold=ms;let n=WAIT;const e=$("#toast");clearTimeout(e.h);e.innerHTML=`<span></span><button class="undo">取り消す</button>`;const show=()=>{const f=$(".foot .undo");e.firstChild.textContent=`${ms.length}社へ送信しました（あと${n}秒は取り消せます）`;if(f)f.textContent=`送信を取り消す（あと${n}秒）`;e.classList.toggle("on",!f)};job={c,ms,t:setInterval(()=>{if(--n<=0)commit();else show()},1000)};render();show()}
 function toast(t){if(job)return;const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e.h);e.h=setTimeout(()=>e.classList.remove("on"),2600)}
 function drawing(c){
  const L='stroke="currentColor" fill="none"',D='stroke="currentColor" stroke-opacity=".6" stroke-width=".7" fill="none"',T=(x,y,s,a="middle",z=11)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" fill="currentColor">${esc(s)}</text>`;
@@ -231,9 +232,12 @@ function render(){
  $("#head").innerHTML=`<h1>${esc(c.name)}</h1><span class="who">${c.id}　${esc(c.from)}　${c.at}</span><span class="st ${s}">${ST[s]}</span><span class="act">${c.reading?"":c.db?`<span class="okay">✓ JUST.DBへ入力済み　${c.db}</span>`:'<button class="line-btn" id="db">JUST.DBへ入力</button>'}</span>`;
  $("#src").innerHTML=`<div class="tabs" role="tablist"><button role="tab" data-view="zu" aria-selected="${view==="zu"}">図面</button><button role="tab" data-view="mail" aria-selected="${view==="mail"}">届いたメール</button>${view==="zu"?'<button class="zoom" id="big">図面を大きく見る</button>':""}</div>
  <div class="doc">${view==="zu"?drawing(c):`<div class="mail">${mailHtml(c)}</div>`}</div>
- <dl class="facts">${c.reading?"":c.f.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}${f[2]?'<span class="q" title="${esc(f[3])}">要確認</span>':""}</dd></div>`).join("")}</dl>`;
+ <dl class="facts">${c.reading?"":c.f.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}${f[2]?`<span class="q" title="${esc(f[3])}">${c.ok?"確認済み":"要確認"}</span>`:""}</dd></div>`).join("")}</dl>`;
  if(c.reading){$("#req").innerHTML='<p class="who">図面とメールを読んでいます…</p>';return}
- $("#req").innerHTML=c.procs.map(p=>`<div class="proc"><h2>${esc(p.s.split("（")[0])}<button class="why" data-src="${p.src}" data-q="${esc(p.q)}">${p.src==="zu"?"図面の注記":"メール"}「${esc(p.q)}」より</button></h2><div class="vs">${V[p.n].map((v,i)=>{const a=sentAt(c,v.m);return `<label class="v"><input type="checkbox" data-p="${p.n}" data-i="${i}" ${(c.pick[p.n]||[]).includes(i)?"checked":""} ${a?"disabled":""}><span>${esc(v.n)}<small>${a?`<span class="done">${a==="wait"?"まもなく送信":"送信済み "+a}</span>`:esc(v.k)}</small></span></label>`}).join("")}</div></div>`).join("")+
+ const un=c.f.filter(f=>f[2]),names=un.map(f=>f[0]).join("・"),done=chosen(c).filter(y=>(c.sent||[]).some(z=>z.m===y.v.m));
+ const banner=c.hold?`<div class="sentbox" role="status"><b>✓ ${c.hold.length}社への送信を受け付けました</b>10秒間は「送信を取り消す」で止められます</div>`:!r.length&&done.length?`<div class="sentbox" role="status"><b>✓ 送信しました</b>${done.map(y=>esc(y.v.n)+" "+sentAt(c,y.v.m)).join("、")}<br>回答が届くまで、この案件でやることはありません</div>`:"";
+ const chk=!r.length||!un.length?"":c.ok?`<div class="chk ok"><span>✓ ${names}は、今の内容のまま見積もる</span><button class="txt" data-chk="redo">変える</button></div>`:`<div class="chk" id="chk"><p><b>送る前に決めてください：${names}</b><br>${un.map(f=>esc(f[3])).join("。")}${c.ask?"<br>お客様に聞く場合は、返事が来てから「このまま見積もる」を押して送ります":""}</p><div class="btns"><button class="line-btn" data-chk="ok">このまま見積もる</button><button class="line-btn" data-chk="ask">お客様に聞く（文面を作る）</button></div>${c.err==="chk"?'<p class="err" role="alert">上の2つから選ぶと、送る内容の確認に進めます</p>':""}</div>`;
+ $("#req").innerHTML=banner+chk+c.procs.map(p=>`<div class="proc"><h2>${esc(p.s.split("（")[0])}<button class="why" data-src="${p.src}" data-q="${esc(p.q)}">${p.src==="zu"?"図面の注記":"メール"}「${esc(p.q)}」より</button></h2><div class="vs">${V[p.n].map((v,i)=>{const a=sentAt(c,v.m);return `<label class="v"><input type="checkbox" data-p="${p.n}" data-i="${i}" ${(c.pick[p.n]||[]).includes(i)?"checked":""} ${a?"disabled":""}><span>${esc(v.n)}<small>${a?`<span class="done">${a==="wait"?"まもなく送信":"送信済み "+a}</span>`:esc(v.k)}</small></span></label>`}).join("")}</div></div>`).join("")+
  (r.length?`<div class="due" id="due"><b>回答期限<span class="must">必須</span></b>${[["3営業日後",ahead(1,3)],["1週間後",ahead(0,7)]].map(([l,d])=>`<button data-due="${d}" aria-pressed="${c.due===d}">${l}</button>`).join("")}<input type="date" id="date" aria-label="回答期限の日付" value="${c.due||""}">${c.err==="due"?'<span class="err" role="alert">回答期限を選ぶと、送る内容の確認に進めます</span>':""}</div>`:"")+
  (x?`<div class="letter"><div class="tabs" role="tablist">${ch.map(y=>`<button role="tab" data-tab="${y.v.m}" aria-selected="${y===x}">${esc(y.v.n.replace("（架空）",""))}宛て</button>`).join("")}${sentAt(c,x.v.m)?"":'<span class="edit">下の文はそのまま直せます</span>'}</div><textarea id="draft" aria-label="依頼文" ${sentAt(c,x.v.m)?"readonly":""}>${esc(text(c,x))}</textarea></div>`:'<p class="who letter">外注先を選ぶと、依頼文の案が出ます。</p>'+(c.err==="pick"?'<p class="err" role="alert">先に、上から外注先を選んでください</p>':""))+
  `<div class="foot"><span class="more"><button class="txt" id="memo">共有メモ</button><button class="txt" id="log">記録</button></span>${r.length||!ch.length?`<span class="sub">次の画面で確かめてから送ります</span><button class="main" id="go">${r.length?r.length+"社へ送る内容を確認":"送る内容を確認"}</button>`:`${c.hold?'<button class="line-btn undo big">送信を取り消す</button>':'<span class="okay">✓ 選んだ外注先へ送信済み</span>'}${!c.hold&&cases.some(k=>k!==c&&state(k)==="check"&&!k.hold)?'<button class="line-btn" id="next">次の確認待ちへ</button>':""}`}</span></div>`;
@@ -256,10 +260,12 @@ document.addEventListener("click",e=>{
  else if(d.due)setDue(d.due);
  else if(b.id==="big"){$("#zoomIn").innerHTML=drawing(c)+'<div class="acts"><button class="line-btn" data-close>閉じる</button></div>';$("#zoom").showModal()}
  else if("close" in d)b.closest("dialog").close();
- else if(b.id==="go"){const r=rest(c);if(!r.length){c.err="pick";render();return}if(r.some(x=>text(c,x).includes(BLANK))){c.err="due";render();$("#due button").focus();return}
+ else if(b.id==="go"){const r=rest(c);if(!r.length){c.err="pick";render();return}if(c.f.some(f=>f[2])&&!c.ok){c.err="chk";render();$("#chk").scrollIntoView({block:"nearest"});$("#chk button").focus();return}if(r.some(x=>text(c,x).includes(BLANK))){c.err="due";render();$("#due button").focus();return}
   const q=c.f.filter(f=>f[2]).map(f=>`<b>${f[0]}</b>　${esc(f[3])}`);
-  box(`<h2>この内容で${r.length}社へ送ります</h2><p class="who" style="margin:0 0 10px">送信元：uketsuke@example.jp（受付用アドレス）　宛先は、外注先の一覧に登録した会社だけです</p>${q.length?`<p class="note">要確認が${q.length}件残っています。${q.join("／")}</p>`:""}<div class="pair">${r.map(x=>`<div class="one"><p><b>${esc(x.v.n)}　${esc(x.v.p)}</b>　${esc(x.v.m)}</p><p>添付：${esc(c.file)}</p><pre>${esc(text(c,x))}</pre></div>`).join("")}</div><div class="acts"><button class="line-btn" data-close>戻って直す</button><button class="main" id="send">${r.length}社へ送信する</button></div>`,r.length>1)}
- else if(b.id==="send"){if(Date.now()-opened<600)return;const ms=rest(c).map(x=>x.v.m);$("#box").close();hold(c,ms)}
+  box(`<h2>この内容で${r.length}社へ送ります</h2><p class="who" style="margin:0 0 10px">送信元：uketsuke@example.jp（受付用アドレス）　宛先は、外注先の一覧に登録した会社だけです</p>${q.length?`<p class="note">今の内容のまま見積もると確認済み：${c.f.filter(f=>f[2]).map(f=>f[0]).join("・")}</p>`:""}<div class="pair">${r.map(x=>`<div class="one"><p><b>${esc(x.v.n)}　${esc(x.v.p)}</b>　${esc(x.v.m)}</p><p>添付：${esc(c.file)}</p><pre>${esc(text(c,x))}</pre></div>`).join("")}</div><div class="acts"><button class="line-btn" data-close>戻って直す</button><button class="main" id="send">${r.length}社へ送信する</button></div>`,r.length>1)}
+ else if(d.chk){c.err="";if(d.chk==="ask"){c.ask=true;render();const n=c.from.split("　");box(`<h2>お客様への確認の文面</h2><p>宛先：${esc(c.from)}</p><textarea style="height:250px;border-top:1px solid var(--edge)" aria-label="確認の文面">${esc(n[0])}\n${esc(n[1]||"")}\n\nいつもお世話になっております。野口製作所の野口です。\n${esc(c.name)} のお見積りにあたり、次の点を教えてください。\n\n${c.f.filter(f=>f[2]).map(f=>"・"+f[0]+"（現在の内容："+esc(f[1])+"）").join("\n")}\n\nよろしくお願いいたします。</textarea><div class="acts"><button class="line-btn" data-close>閉じる</button><button class="main" id="copyask">コピー</button></div>`)}else{c.ok=d.chk==="ok";render()}}
+ else if(b.id==="copyask"){navigator.clipboard?.writeText($("#boxIn textarea").value).then(()=>toast("コピーしました"),()=>toast("コピーできませんでした。文を選んでコピーしてください"));$("#box").close()}
+ else if(b.id==="send"){if(Date.now()-opened<600)return;const ms=rest(c).map(x=>x.v.m);$("#box").close();hold(c,ms);$(".sentbox")?.scrollIntoView({block:"nearest"})}
  else if(b.classList.contains("undo"))undo();
  else if(b.id==="next"){cur=cases.find(k=>k!==c&&state(k)==="check"&&!k.hold);view="zu";hit="";tab="";render()}
  else if(b.id==="db"){const rows=[["案件番号",c.id],["依頼元",c.from],["品名",c.name],...c.f.map(f=>[f[0],f[1]]),["外注の加工",c.procs.map(p=>p.s).join("、")],["外注先",(c.sent||[]).map(s=>Object.values(V).flat().find(v=>v.m===s.m).n).join("、")||"まだ送っていません"]];
@@ -268,7 +274,7 @@ document.addEventListener("click",e=>{
  else if(b.id==="memo")box(`<h2>社内向けの共有メモ</h2><div class="one"><pre>${esc(memo(c))}</pre></div><div class="acts"><button class="line-btn" data-close>閉じる</button><button class="main" id="copy">コピー</button></div>`);
  else if(b.id==="copy"){navigator.clipboard?.writeText(memo(c)).then(()=>toast("共有メモをコピーしました"),()=>toast("コピーできませんでした。文を選んでコピーしてください"));$("#box").close()}
  else if(b.id==="log")box(`<h2>この案件の記録</h2>${[["受付",c.at],...(c.sent||[]).map(s=>[Object.values(V).flat().find(v=>v.m===s.m).n+"へ見積依頼を送信（野口）",s.at]),...(c.db?[["JUST.DBへ入力（野口）",c.db]]:[])].map(l=>`<div class="one"><p>${esc(l[1])}　${esc(l[0])}</p></div>`).join("")}<div class="acts"><button class="line-btn" data-close>閉じる</button></div>`);
- else if(b.id==="sim"){mode="now";b.disabled=true;const n={...NEW,id:"Q-0"+(++seq),pick:JSON.parse(JSON.stringify(NEW.pick)),reading:true};cases.unshift(n);cur=n;view="mail";hit="";render();toast("uketsuke@example.jp に転送したメールが届きました");setTimeout(()=>{n.reading=false;b.disabled=false;b.textContent="もう一度転送してみる";render();toast("外注先の候補と依頼文ができました")},1900)}
+ else if(b.id==="sim"){mode="now";b.disabled=true;const n={...NEW,id:"Q-0"+(++seq),pick:JSON.parse(JSON.stringify(NEW.pick)),reading:true};cases.unshift(n);cur=n;view="mail";hit="";render();toast("お客様からの新しい依頼が受付用アドレスに届きました（お試し）");setTimeout(()=>{n.reading=false;b.disabled=false;b.textContent="お試し：もう1件届く";render();toast("外注先の候補と依頼文ができました")},1900)}
 });
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.use){use[ANS[t.dataset.use].p]=+t.dataset.use;quote();return}if(t.dataset.p){cur.err="";const a=cur.pick[t.dataset.p]||[],i=+t.dataset.i;cur.pick[t.dataset.p]=t.checked?[...a,i].sort():a.filter(k=>k!==i);if(t.checked)tab=V[t.dataset.p][i].m;render()}else if(t.id==="date")setDue(t.value)});
 document.addEventListener("input",e=>{if(e.target.dataset.cost){cost[e.target.dataset.cost]=Math.max(0,parseFloat(e.target.value)||0);quote();return}if(e.target.id==="draft"){cur.ed=cur.ed||{};cur.ed[tab]=e.target.value}else if(e.target.id==="find")items()});
