@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--black:#0a0c11;--panel:#0b1326;--send:#13203f;--ink:#eef0f4;--navy:#1f3a70;--navyl:#7f9bd6;--gold:#c8a562;--goldt:#e3cb97;--sub:#a9b1c1;--line:#2f3b5c;--edge:#6f7b96;--soft:#0f1729;--accent:#c8a562;--warn:#40341a;--warnink:#f3dca6;--ok:#a9c0f0;--err:#ffa396}
+:root{color-scheme:light;--black:#fff;--panel:#fff;--send:#f3f5f9;--ink:#16233d;--navy:#e4ecfa;--navyl:#2a4a86;--gold:#1c3768;--goldt:#29498a;--sub:#566176;--line:#e2e6ee;--edge:#8b95a7;--soft:#edf1f8;--accent:#1c3768;--warn:#fdf0cc;--warnink:#634500;--ok:#1a6547;--err:#b3261e;--on:#fff;--selin:#16233d;--mk:#ffe9a6}
+:root[data-theme=dark]{--on:#0a0c11;--selin:#fff;--mk:#6b5420;color-scheme:dark;--black:#0a0c11;--panel:#0b1326;--send:#13203f;--ink:#eef0f4;--navy:#1f3a70;--navyl:#7f9bd6;--gold:#c8a562;--goldt:#e3cb97;--sub:#a9b1c1;--line:#2f3b5c;--edge:#6f7b96;--soft:#0f1729;--accent:#c8a562;--warn:#40341a;--warnink:#f3dca6;--ok:#a9c0f0;--err:#ffa396}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--black);color:var(--ink);font:500 15px/1.65 "IBM Plex Sans JP","Yu Gothic UI",sans-serif;display:flex;flex-direction:column}
@@ -81,6 +82,12 @@ mark{background:var(--warn);color:inherit;box-shadow:0 0 0 3px var(--warn)}
 textarea{flex:1;width:100%;min-height:130px;border:1px solid var(--edge);border-top:0;resize:none;padding:12px 14px;line-height:1.8;outline-offset:-2px;background:var(--panel)}
 textarea:hover{border-color:#a9a79e}
 textarea[readonly]{color:var(--sub)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.opts button{border:1px solid var(--edge);border-radius:4px;padding:4px 14px;min-height:44px;background:var(--panel)}.opts button[aria-pressed=true]{background:var(--navy);border-color:var(--navyl);color:#fff}
+.proc h2 .txt{font-size:14px;min-height:44px;min-width:44px}.was{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--goldt)}
+.ed{position:relative;flex:1;min-height:130px;display:flex;background:var(--panel)}.ed textarea{position:relative;background:transparent}
+.mir{position:absolute;inset:0;border:1px solid transparent;border-top:0;padding:12px 14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:break-word;overflow-y:auto;color:transparent;pointer-events:none}.mir mark{color:transparent;background:#6b5420;box-shadow:0 0 0 2px #6b5420}
+@keyframes glow{0%,60%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.v.fl{animation:glow 1.8s ease-out}.hl{animation:blink .5s 3}
 .foot{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:10px;flex:none}
 .main{background:var(--accent);color:#0a0c11;border-radius:4px;padding:12px 28px;font-weight:700;font-size:16px;min-height:52px}
 .main:hover{background:var(--goldt)}
@@ -125,14 +132,44 @@ dialog .acts{display:flex;justify-content:space-between;align-items:center;gap:1
 .fut table{width:100%;border-collapse:collapse}.fut td,.fut th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;font-weight:500}.fut th{color:var(--sub);white-space:nowrap}.fut .n{text-align:right;font-variant-numeric:tabular-nums}
 details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:14px}
 .fut .foot{position:sticky;bottom:-14px;background:var(--send);padding-bottom:14px;margin-top:auto}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.v.fl,.hl{animation:none}}
 @media(max-width:860px){
  body{height:auto;display:block}.top{height:auto;flex-wrap:wrap;gap:8px;padding:10px 16px}.top .sp{display:none}.demo{flex-basis:100%;text-align:left;order:9}.top .line-btn{flex:1;padding:7px 8px;font-size:14px}.head .act{margin:0;width:100%}.head .act .line-btn{width:100%}
 .brand{flex:1}.modes button{min-width:52px}
  .cond{grid-template-columns:1fr}.fut .foot{bottom:0}
  .head{padding-left:16px;padding-right:16px}.work{display:block}.src,.req{padding:14px 16px;border-right:0}.doc{height:240px;flex:none}.vs,.facts{grid-template-columns:1fr}
- textarea{height:300px;flex:none}.foot{flex-wrap:wrap;position:sticky;bottom:0;background:var(--send);padding:10px 0}.foot .main,.foot .line-btn{width:100%;order:-1}.foot .sub{display:none}.due button{flex:1}.due b,.due input{flex-basis:100%}dialog .acts .main{padding:12px 18px}.toast{font-size:13px;padding:2px 12px}
+ textarea{height:300px;flex:none}.ed{height:300px;flex:none}.foot{flex-wrap:wrap;position:sticky;bottom:0;background:var(--send);padding:10px 0}.foot .main,.foot .line-btn{width:100%;order:-1}.foot .sub{display:none}.due button{flex:1}.due b,.due input{flex-basis:100%}dialog .acts .main{padding:12px 18px}.toast{font-size:13px;padding:2px 12px}
 }
+
+.top{color:var(--ink);border-bottom:1px solid var(--line);height:60px}.top .line-btn,.top #sim{border-color:transparent;color:var(--ink);padding:8px 12px}.top .line-btn:hover{border-color:var(--edge)}.top #sim{color:var(--goldt);text-decoration:underline;text-underline-offset:4px}
+.modes button,.demo{color:var(--sub)}.modes button[aria-pressed=true]{color:var(--ink)}
+.line-btn,.v,.main,.chk,.sentbox,.note,.opts button,.due button,.due input,.toast,#box,.ed,textarea{border-radius:8px}.doc{border-radius:8px;border-color:var(--line)}
+.head{padding:14px 24px 10px}.work{border-top:0}.src{border-right:0}.src,.req{padding:8px 24px 16px}.req{padding-top:16px}
+.facts{column-gap:28px;margin-top:12px}.facts div{border:0;padding:2px 0}
+.chk{border:0;background:var(--warn);color:var(--warnink);display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px}.chk p{margin:0;flex:1 1 220px;line-height:1.5}.chk .err{flex-basis:100%}.chk .btns button{flex:0 1 auto;background:var(--panel);color:var(--ink);padding:8px 14px}
+.chk.ok{background:none;color:var(--sub);padding:0;margin-bottom:4px;font-size:13px;justify-content:flex-start}
+.sentbox{border:0;padding:14px 18px}.sentbox b,.v:has(:checked),.due button[aria-pressed=true],.opts button[aria-pressed=true]{color:var(--selin)}.v:has(:checked) small{color:var(--ink)}
+.v,.due button,.due input,.opts button,.line-btn{border-color:var(--line)}.v:has(:checked),.due button[aria-pressed=true],.opts button[aria-pressed=true]{border-color:var(--navyl)}
+.v input{accent-color:var(--navyl)}.v{padding:6px 14px}
+.letter .tabs{border:0}textarea{border:1px solid var(--line);border-radius:8px}.ed{border-radius:8px}.mir{border:1px solid transparent}.mir mark{background:var(--mk);box-shadow:0 0 0 2px var(--mk)}
+textarea:hover{border-color:var(--edge)}.foot{border:0}.main{color:var(--on)}.main:hover{background:var(--goldt)}
+dialog{border-top:0;border-radius:12px;box-shadow:0 20px 60px rgba(10,18,36,.25)}dialog::backdrop{background:rgba(12,20,38,.45)}#list{border-radius:0}.quote{border:1px solid var(--line);border-radius:8px}
+.v:has(:disabled){background:var(--soft)}
+@media(max-width:860px){.top{height:auto}.demo{flex-basis:100%}.chk .btns{width:100%}.chk .btns button{flex:1}.top .line-btn{flex:0 1 auto}}
+
+/* 図面側 */
+.src:not(.fut){--black:#17294c;--ink:#fff;--sub:#b9c5de;--gold:#ffd34d;--line:#17294c;--accent:#ffd34d;--soft:#22386420;background:var(--black);color:var(--ink);padding-top:16px}
+/* ボタンの優先順位：1=次に押す1つ 2=よく使う 3=たまに使う */
+:root{--go:#1557e0;--goh:#0f45b8}
+.main{background:var(--go);color:#fff;min-height:60px;padding:14px 36px;font-size:18px;border-radius:12px;box-shadow:0 6px 16px rgba(21,87,224,.28)}.main:hover{background:var(--goh)}
+.chk .btns button,.due button,.req [data-chg],.req [data-back],.foot .line-btn,.top #openList,.acts .line-btn{border:1.5px solid var(--go);color:var(--goh);background:#fff;font-weight:700;border-radius:10px;min-height:48px;text-decoration:none}
+.chk .btns button,.due button{font-size:16px;padding:8px 18px}.req [data-chg],.req [data-back]{min-height:44px;padding:0 14px;font-size:14px}.acts .line-btn{border-color:var(--edge);color:var(--ink)}
+.top #openList{min-height:44px;border-color:var(--go)}
+.due button[aria-pressed=true]{background:#dfe9ff;border-color:var(--go);color:var(--goh)}.v:has(:checked),.opts button[aria-pressed=true]{background:#dfe9ff;border-color:var(--go)}.v input{accent-color:var(--go)}
+.chk .btns button:hover,.due button:hover,.req [data-chg]:hover,.req [data-back]:hover,.foot .line-btn:hover,.top #openList:hover{background:#eaf1ff}
+.foot .more .txt,.top #sim,.chk.ok .txt{font-size:13px;color:var(--sub);font-weight:500}
+@media(max-width:860px){.foot .main{font-size:18px}.src:not(.fut){padding-bottom:20px}.foot .more{order:2}.foot #db.line-btn{width:auto;order:3!important;margin-left:auto}}
+.proc h2{margin-bottom:8px}.chk{padding:10px 12px}.chk p{font-size:14px}.chk .btns button{padding:8px 14px}
 </style>
 </head>
 <body>
@@ -141,7 +178,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;t
   <div class="modes" role="group" aria-label="見る範囲"><button data-mode="now" aria-pressed="true">今回</button><button data-mode="next" aria-pressed="false">この先</button></div>
   <button class="line-btn" id="openList"></button>
   <span class="sp"></span>
-  <span class="demo">すべて架空の見本です。実際には送信・入力されません。<br>見積依頼のメールの転送先：uketsuke@example.jp（例）</span>
+  <span class="demo">架空の見本です。実際には送信されません</span>
   <button class="line-btn" id="sim">お試し：新しい依頼が届く</button>
 </header>
 <div class="head" id="head"></div>
@@ -149,7 +186,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;t
   <section class="src" aria-label="届いた資料" id="src"></section>
   <section class="req" aria-label="外注先への依頼" id="req"></section>
 </main>
-<dialog id="list" aria-label="案件一覧"><div class="in"><h2>案件一覧</h2><input id="find" type="search" placeholder="品名・会社名・番号・状態で探す" aria-label="案件を探す"><div id="items"></div></div></dialog>
+<dialog id="list" aria-label="案件一覧"><div class="in"><h2>案件一覧</h2><p style="padding:0 22px;margin:-4px 0 10px;font-size:13px;color:var(--sub)">uketsuke@example.jp（例）に転送した見積依頼が、ここに並びます</p><input id="find" type="search" placeholder="品名・会社名・番号・状態で探す" aria-label="案件を探す"><div id="items"></div></div></dialog>
 <dialog id="box"><div class="in" id="boxIn"></div></dialog>
 <dialog id="zoom" aria-label="図面の拡大"><div class="in" id="zoomIn"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -164,11 +201,14 @@ const NEW={at:"たった今",name:"ハウジング HS-7",from:"E計装（架空�
  mail:"はじめてご連絡いたします。\n添付図面のハウジングについて、試作5個と量産（月1,000個）のお見積りをお願いできますでしょうか。\n焼鈍とバレル研磨が必要になると思います。",
  f:[["材質","SUS430"],["板厚","t0.8"],["数量","試作5個／量産 月1,000個"],["希望納期","記載なし",1,"メールにも図面にも書かれていません"]],
  procs:[{n:"熱処理",s:"焼鈍",src:"mail",q:"焼鈍とバレル研磨"},{n:"バレル研磨",s:"バレル研磨",src:"mail",q:"焼鈍とバレル研磨"}],pick:{"熱処理":[0],"バレル研磨":[0]}};
+const CAP={"a-plating@example.jp":["ニッケル","錫"],"b-surface@example.jp":["ニッケル","亜鉛"],"c-heat@example.jp":["浸炭","焼鈍"],"d-quench@example.jp":["浸炭","焼入れ"],"e-polish@example.jp":["バレル研磨"]};
+const FIT={"a-plating@example.jp":"少量","b-surface@example.jp":"量産","c-heat@example.jp":"少量","d-quench@example.jp":"量産","e-polish@example.jp":"薄板の小物が得意"};
+const OPT={"めっき":[["ニッケルめっき","ニッケル"],["亜鉛めっき 三価クロメート","亜鉛"],["錫めっき","錫"]],"熱処理":[["浸炭焼入れ","浸炭"],["焼鈍","焼鈍"],["焼入れ","焼入れ"]],"バレル研磨":[["バレル研磨","バレル研磨"]]};
 const past=(m,at)=>({m,at});
 let cases=[
  {id:"Q-0148",at:"12/19 08:42",name:"センサーカバー SC-220",from:"A電子工業（架空）　購買部 佐藤様",file:"SC-220_rev2.pdf",d:"cup",mat:"SUS304",t:"0.5",memo:"Niめっき 3〜5µm",
   mail:"いつもお世話になっております。\n添付図面の部品について、お見積りをお願いいたします。\n数量：試作 20個、量産 月3,000個（予定）\n希望納期：試作は2月上旬\n表面処理は図面の指示どおりです。",
-  f:[["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["希望納期","試作 2月上旬"],["公差","JIS B 0405 中級",1,"寸法のずれをどこまで許すかの指定が、図面全体の一般的な値（一般公差）だけです"]],
+  f:[["材質","SUS304"],["板厚","t0.5"],["数量","試作20個／量産 月3,000個（予定）"],["希望納期","試作 2月上旬"],["公差","JIS B 0405 中級",1,"図面に個別の指定がなく、一般公差だけです"]],
   procs:[{n:"めっき",s:"ニッケルめっき 3〜5µm",src:"zu",q:"Niめっき 3〜5µm"}],pick:{"めっき":[0]}},
  {id:"Q-0147",at:"12/18 16:10",name:"ブラケット BRK-15",from:"B精機（架空）　技術課 中村様",file:"BRK-15.pdf",d:"bracket",mat:"SPCC",t:"1.6",memo:"浸炭焼入れ",
   mail:"お世話になります。\n図面のブラケットについて、月5,000個でのお見積りをお願いします。\n熱処理後に三価クロメートの指定があります。\n回答は12月25日までにいただけると助かります。",
@@ -184,12 +224,26 @@ const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${pad
 function ahead(biz,n){const d=new Date();if(biz){while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}}else d.setDate(d.getDate()+n);return iso(d)}
 const jp=s=>{const [,m,d]=s.split("-");return `${+m}月${+d}日`},BLANK="＿月＿日";
 const WAIT=10,sentAt=(c,m)=>(c.hold||[]).includes(m)?"wait":((c.sent||[]).find(x=>x.m===m)||{}).at;
-let job=null,opened=0;
-const chosen=c=>c.procs.flatMap(p=>(c.pick[p.n]||[]).map(i=>({p,v:V[p.n][i]})));
+let job=null,opened=0,bl=false;
+const short=s=>s.split("（")[0],act=c=>c.procs.filter(p=>!p.off),kw=(n,s)=>(OPT[n].find(o=>s.includes(o[1]))||[])[1];
+const cand=(c,p)=>V[p.n].map((v,i)=>[v,i]).filter(([v])=>CAP[v.m].includes(kw(p.n,p.s))||sentAt(c,v.m));
+const trial=c=>(get(c,"数量").match(/試作\s*\d+個/)||[])[0];
+const best=(c,p)=>{const a=cand(c,p);return (a.find(([v])=>FIT[v.m]===(trial(c)?"少量":"量産"))||a[0]||[])[1]};
+function reason(c,p,v,i){const f=FIT[v.m],t=trial(c);return (i===best(c,p)&&f!==(t?"量産":"少量")?"おすすめ：":"")+(f==="少量"?(t?t+"から頼める":"少量も頼める"):f==="量産"?(t?"量産向き。"+t+"は要相談":"量産向き"):f)}
+const ln=p=>`内容：${p.s}`+(p.o&&!p.off&&p.src==="zu"?`\n※図面の注記は「${p.q}」ですが、今回は上の内容でお見積りをお願いします`:""),nm=(p,a)=>a.map(i=>V[p.n][i].n.replace("（架空）","")).join("・")||"なし";
+const letterOf=(c,p)=>{const y=chosen(c).find(k=>k.p===p);return y?text(c,y):""};
+function setProc(c,p,to){const before=letterOf(c,p).split("\n"),old=ln(p),had=new Set((c.pick[p.n]||[]));
+ if(!p.o)p.o={s:p.s,pick:[...had]};
+ if(to==="off"){p.off=true;c.pick[p.n]=[]}else if(to==="back"||to===p.o.s){p.off=false;p.s=p.o.s;c.pick[p.n]=[...p.o.pick];delete p.o}else{p.off=false;p.s=to;const b=best(c,p);c.pick[p.n]=b===undefined?[]:[b]}
+ for(const v of V[p.n])if(c.ed&&c.ed[v.m])c.ed[v.m]=c.ed[v.m].replace(old,ln(p));
+ const y=chosen(c).find(k=>k.p===p);if(y)tab=y.v.m;c.err="";c.open=null;
+ c.mk=y?{m:tab,l:text(c,y).split("\n").filter(l=>l.trim()&&!before.includes(l))}:null;c.fl=new Set((c.pick[p.n]||[]).filter(i=>!had.has(i)).map(i=>V[p.n][i].m));
+ render();c.fl=null;const m=[...document.querySelectorAll(".mir mark")].find(k=>k.textContent.startsWith("内容"))||$(".mir mark"),t=$("#draft");if(m&&t){t.scrollTop=Math.max(0,m.offsetTop-12);$(".mir").scrollTop=t.scrollTop}}
+const chosen=c=>act(c).flatMap(p=>(c.pick[p.n]||[]).map(i=>({p,v:V[p.n][i]})));
 const rest=c=>chosen(c).filter(x=>!sentAt(c,x.v.m));
 const state=c=>c.reading?"new":!(c.sent||[]).length?"check":c.db?"jdb":"sent";
 const get=(c,k)=>(c.f.find(x=>x[0]===k)||[])[1]||"";
-function draft(c,x){const w=get(c,"希望納期");return `${x.v.n}\n${x.v.p}\n\nいつもお世話になっております。野口製作所の野口です。\n下記の部品の${x.p.n}について、お見積りをお願いできますでしょうか。\n図面を添付いたします。\n\n品名：${c.name}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n内容：${x.p.s}\n数量：${get(c,"数量")}${w?`\n希望納期：${w==="記載なし"?"未定":w}`:""}\n\nお手数ですが、${c.due?jp(c.due):BLANK}までにご回答いただけますと幸いです。\nよろしくお願いいたします。`}
+function draft(c,x){const w=get(c,"希望納期");return `${x.v.n}\n${x.v.p}\n\nいつもお世話になっております。野口製作所の野口です。\n下記の部品の${x.p.n}について、お見積りをお願いできますでしょうか。\n図面を添付いたします。\n\n品名：${c.name}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n${ln(x.p)}\n数量：${get(c,"数量")}${w?`\n希望納期：${w==="記載なし"?"未定":w}`:""}\n\nお手数ですが、${c.due?jp(c.due):BLANK}までにご回答いただけますと幸いです。\nよろしくお願いいたします。`}
 const text=(c,x)=>(c.ed||{})[x.v.m]??draft(c,x);
 function setDue(v){const c=cur;c.err="";const a=(c.due?jp(c.due):BLANK)+"まで";c.due=v;const b=(v?jp(v):BLANK)+"まで";for(const k in c.ed||{})if(!sentAt(c,k))c.ed[k]=c.ed[k].replace(a,b);render();const t=$("#draft");if(t&&v)t.scrollTop=t.scrollHeight}
 function commit(){if(!job)return;const {c,ms,t}=job;clearInterval(t);job=null;const a=now();c.sent=[...(c.sent||[]),...ms.map(m=>past(m,a))];c.hold=null;render();toast(`${ms.length}社へ送信しました（見本のため、実際には送られません）`)}
@@ -204,7 +258,7 @@ function drawing(c){
  `<g ${L} stroke-width="1.6"><path d="M60 80h140v76H60z"/><circle cx="88" cy="118" r="9"/><circle cx="172" cy="118" r="9"/><path d="M120 80v76M126 80v76"/><path d="M280 160h74q8 0 8-8V70h7v84q0 13-13 13h-76z"/></g>
  <g ${D}><path d="M60 74V48M200 74V48M60 54h140M280 172v24M369 172v24M280 190h89M374 70h22M374 167h22M390 70v97"/><path d="M70 118h36M154 118h36M88 100v36M172 100v36" stroke-dasharray="8 3 2 3"/></g>${T(130,49,"52")}${T(324,207,"34")}${T(396,122,"28","start")}${T(104,150,"2-φ6","start")}`;
  return `<svg viewBox="0 0 480 300" role="img" aria-label="${esc(c.name)}の図面（架空）"><rect x="8" y="8" width="464" height="284" fill="none" stroke="currentColor"/>${body}
- ${c.memo?T(24,244,"注記　"+c.memo,"start",12):""}${T(24,264,"指示なき公差は JIS B 0405-m","start",10)}
+ ${c.memo&&hit&&view==="zu"?`<rect class="${bl?"hl":""}" x="18" y="229" width="${[..."注記　"+c.memo].reduce((n,h)=>n+(h.charCodeAt(0)>255?12:7),12)}" height="21" rx="3" fill="#ffd34d"/>`:""}${c.memo?T(24,244,"注記　"+c.memo,"start",12):""}${T(24,264,"指示なき公差は JIS B 0405-m","start",10)}
  <g ${L}><path d="M270 236h202M270 264h202M270 236v56M370 264v28"/></g>${T(280,255,c.name+"（架空）","start",12)}${T(280,283,"材質 "+c.mat,"start",11)}${T(380,283,"板厚 t"+c.t,"start",11)}</svg>`}
 function mailHtml(c){let h=esc(c.mail);if(hit){const q=esc(hit);h=h.replace(q,`<mark>${q}</mark>`)}return h}
 const ANS=[{p:"熱処理",s:"浸炭焼入れ",v:"熱処理C（架空）",y:4.2,d:10,at:"12/20"},{p:"熱処理",s:"浸炭焼入れ",v:"焼入れD（架空）",y:3.8,d:14,at:"12/21"},{p:"めっき",s:"亜鉛めっき 三価クロメート",v:"表面処理B（架空）",y:2.6,d:7,at:"12/20"},{p:"めっき",s:"亜鉛めっき 三価クロメート",v:"メッキ工場A（架空）",y:2.9,d:5,at:"12/21"}];
@@ -227,25 +281,26 @@ function render(){
  const c=cur,s=state(c),r=rest(c),ch=chosen(c);
  if(!ch.some(x=>x.v.m===tab))tab=ch[0]?ch[0].v.m:"";
  const x=ch.find(y=>y.v.m===tab),wait=cases.filter(k=>["new","check"].includes(state(k))).length;
- $("#openList").textContent=`☰　案件一覧　確認待ち ${wait}件`;if(mode==="next"){future();return}
+ $("#openList").textContent=`案件一覧（確認待ち ${wait}件）`;if(mode==="next"){future();return}
  
- $("#head").innerHTML=`<h1>${esc(c.name)}</h1><span class="who">${c.id}　${esc(c.from)}　${c.at}</span><span class="st ${s}">${ST[s]}</span><span class="act">${c.reading?"":c.db?`<span class="okay">✓ JUST.DBへ入力済み　${c.db}</span>`:'<button class="line-btn" id="db">JUST.DBへ入力</button>'}</span>`;
- $("#src").innerHTML=`<div class="tabs" role="tablist"><button role="tab" data-view="zu" aria-selected="${view==="zu"}">図面</button><button role="tab" data-view="mail" aria-selected="${view==="mail"}">届いたメール</button>${view==="zu"?'<button class="zoom" id="big">図面を大きく見る</button>':""}</div>
+ $("#head").innerHTML=`<h1>${esc(c.name)}</h1><span class="who">${esc(c.from)}</span><span class="st ${s}">${ST[s]}</span>`;
+ $("#src").innerHTML=`<div class="tabs" role="tablist"><button role="tab" data-view="zu" aria-selected="${view==="zu"}">図面</button><button role="tab" data-view="mail" aria-selected="${view==="mail"}">届いたメール</button>${view==="zu"?'<button class="zoom" id="big">拡大</button>':""}</div>
  <div class="doc">${view==="zu"?drawing(c):`<div class="mail">${mailHtml(c)}</div>`}</div>
  <dl class="facts">${c.reading?"":c.f.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}${f[2]?`<span class="q" title="${esc(f[3])}">${c.ok?"確認済み":"要確認"}</span>`:""}</dd></div>`).join("")}</dl>`;
  if(c.reading){$("#req").innerHTML='<p class="who">図面とメールを読んでいます…</p>';return}
  const un=c.f.filter(f=>f[2]),names=un.map(f=>f[0]).join("・"),done=chosen(c).filter(y=>(c.sent||[]).some(z=>z.m===y.v.m));
- const banner=c.hold?`<div class="sentbox" role="status"><b>✓ ${c.hold.length}社への送信を受け付けました</b>10秒間は「送信を取り消す」で止められます</div>`:!r.length&&done.length?`<div class="sentbox" role="status"><b>✓ 送信しました</b>${done.map(y=>esc(y.v.n)+" "+sentAt(c,y.v.m)).join("、")}<br>回答が届くまで、この案件でやることはありません</div>`:"";
- const chk=!r.length||!un.length?"":c.ok?`<div class="chk ok"><span>✓ ${names}は、今の内容のまま見積もる</span><button class="txt" data-chk="redo">変える</button></div>`:`<div class="chk" id="chk"><p><b>送る前に決めてください：${names}</b><br>${un.map(f=>esc(f[3])).join("。")}${c.ask?"<br>お客様に聞く場合は、返事が来てから「このまま見積もる」を押して送ります":""}</p><div class="btns"><button class="line-btn" data-chk="ok">このまま見積もる</button><button class="line-btn" data-chk="ask">お客様に聞く（文面を作る）</button></div>${c.err==="chk"?'<p class="err" role="alert">上の2つから選ぶと、送る内容の確認に進めます</p>':""}</div>`;
- $("#req").innerHTML=banner+chk+c.procs.map(p=>`<div class="proc"><h2>${esc(p.s.split("（")[0])}<button class="why" data-src="${p.src}" data-q="${esc(p.q)}">${p.src==="zu"?"図面の注記":"メール"}「${esc(p.q)}」より</button></h2><div class="vs">${V[p.n].map((v,i)=>{const a=sentAt(c,v.m);return `<label class="v"><input type="checkbox" data-p="${p.n}" data-i="${i}" ${(c.pick[p.n]||[]).includes(i)?"checked":""} ${a?"disabled":""}><span>${esc(v.n)}<small>${a?`<span class="done">${a==="wait"?"まもなく送信":"送信済み "+a}</span>`:esc(v.k)}</small></span></label>`}).join("")}</div></div>`).join("")+
- (r.length?`<div class="due" id="due"><b>回答期限<span class="must">必須</span></b>${[["3営業日後",ahead(1,3)],["1週間後",ahead(0,7)]].map(([l,d])=>`<button data-due="${d}" aria-pressed="${c.due===d}">${l}</button>`).join("")}<input type="date" id="date" aria-label="回答期限の日付" value="${c.due||""}">${c.err==="due"?'<span class="err" role="alert">回答期限を選ぶと、送る内容の確認に進めます</span>':""}</div>`:"")+
- (x?`<div class="letter"><div class="tabs" role="tablist">${ch.map(y=>`<button role="tab" data-tab="${y.v.m}" aria-selected="${y===x}">${esc(y.v.n.replace("（架空）",""))}宛て</button>`).join("")}${sentAt(c,x.v.m)?"":'<span class="edit">下の文はそのまま直せます</span>'}</div><textarea id="draft" aria-label="依頼文" ${sentAt(c,x.v.m)?"readonly":""}>${esc(text(c,x))}</textarea></div>`:'<p class="who letter">外注先を選ぶと、依頼文の案が出ます。</p>'+(c.err==="pick"?'<p class="err" role="alert">先に、上から外注先を選んでください</p>':""))+
- `<div class="foot"><span class="more"><button class="txt" id="memo">共有メモ</button><button class="txt" id="log">記録</button></span>${r.length||!ch.length?`<span class="sub">次の画面で確かめてから送ります</span><button class="main" id="go">${r.length?r.length+"社へ送る内容を確認":"送る内容を確認"}</button>`:`${c.hold?'<button class="line-btn undo big">送信を取り消す</button>':'<span class="okay">✓ 選んだ外注先へ送信済み</span>'}${!c.hold&&cases.some(k=>k!==c&&state(k)==="check"&&!k.hold)?'<button class="line-btn" id="next">次の確認待ちへ</button>':""}`}</span></div>`;
+ const banner=c.hold?`<div class="sentbox" role="status"><b>✓ ${c.hold.length}社への送信を受け付けました</b>10秒間は「送信を取り消す」で止められます</div>`:!r.length&&done.length?`<div class="sentbox" role="status"><b>✓ 送信しました</b>${done.map(y=>esc(y.v.n)+" "+sentAt(c,y.v.m)).join("、")}<br>${c.db?"回答が届くまで、この案件でやることはありません":"残りは、JUST.DBへの入力だけです"}</div>`:"";
+ const chk=!r.length||!un.length?"":c.ok?`<div class="chk ok"><span>✓ ${names}は、今の内容のまま見積もる</span><button class="txt" data-chk="redo">変える</button></div>`:`<div class="chk" id="chk"><p><b>${names}はどうしますか？</b><br>${un.map(f=>esc(f[3])).join("。")}${c.ask?"<br>お客様に聞く場合は、返事が来てから「このまま見積もる」を押して送ります":""}</p><div class="btns"><button class="line-btn" data-chk="ok">このまま見積もる</button><button class="line-btn" data-chk="ask">お客様に聞く</button></div>${c.err==="chk"?'<p class="err" role="alert">どちらかを選ぶと、確認に進めます</p>':""}</div>`;
+ $("#req").innerHTML=banner+chk+c.procs.map(p=>{const lock=V[p.n].some(v=>sentAt(c,v.m)),opts=OPT[p.n].map(o=>{const k=p.o?p.o.s:p.s;return kw(p.n,k)===o[1]?k:o[0]});
+ return `<div class="proc"><h2>${p.off?esc(p.n)+"は外に頼まない":esc(short(p.s))}${p.o?``:`<button class="why" data-src="${p.src}" data-q="${esc(p.q)}">${p.src==="zu"?"図面":"メール"}「${esc(p.q)}」より</button>`}${lock?"":`<button class="txt" data-chg="${p.n}" aria-expanded="${c.open===p.n}" aria-label="${esc(p.n)}の加工を変更">変更</button>`}${p.o&&!lock?`<button class="txt" data-back="${p.n}">元に戻す</button>`:""}</h2>${p.o?`<p class="was">AIの判断から変更：${esc(short(p.o.s))} → ${p.off?"外に頼まない":esc(short(p.s))}　／　${esc(nm(p,p.o.pick))} → ${esc(nm(p,c.pick[p.n]||[]))}</p>`:""}${c.open===p.n&&!lock?`<div class="opts" role="group" aria-label="加工を選び直す">${opts.map(o=>`<button data-to="${esc(o)}" data-pn="${p.n}" aria-pressed="${!p.off&&o===p.s}">${esc(short(o))}</button>`).join("")}<button data-to="off" data-pn="${p.n}" aria-pressed="${!!p.off}">外に頼まない</button></div>`:""}${p.off?"":`<div class="vs">${cand(c,p).map(([v,i])=>{const a=sentAt(c,v.m);return `<label class="v${c.fl&&c.fl.has(v.m)?" fl":""}"><input type="checkbox" data-p="${p.n}" data-i="${i}" ${(c.pick[p.n]||[]).includes(i)?"checked":""} ${a?"disabled":""}><span>${esc(v.n)}<small>${a?`<span class="done">${a==="wait"?"まもなく送信":"送信済み "+a}</span>`:esc(reason(c,p,v,i))}</small></span></label>`}).join("")}</div>`}</div>`}).join("")+
+ (r.length?`<div class="due" id="due"><b>回答期限</b>${[["3営業日後",ahead(1,3)],["1週間後",ahead(0,7)]].map(([l,d])=>`<button data-due="${d}" aria-pressed="${c.due===d}">${l}</button>`).join("")}<input type="date" id="date" aria-label="回答期限の日付" value="${c.due||""}">${c.err==="due"?'<span class="err" role="alert">回答期限を選ぶと、送る内容の確認に進めます</span>':""}</div>`:"")+
+ (x?`<div class="letter"><div class="tabs" role="tablist">${ch.map(y=>`<button role="tab" data-tab="${y.v.m}" aria-selected="${y===x}">${esc(y.v.n.replace("（架空）",""))}宛て</button>`).join("")}${sentAt(c,x.v.m)?"":'<span class="edit">'+(c.mk&&c.mk.m===x.v.m&&c.mk.l.length?"✓ 色の付いた行を書き換えました":"下の文はそのまま直せます")+'</span>'}</div><div class="ed">${c.mk&&c.mk.m===x.v.m&&!sentAt(c,x.v.m)?`<div class="mir" aria-hidden="true">${text(c,x).split("\n").map(l=>c.mk.l.includes(l)?`<mark>${esc(l)}</mark>`:esc(l)).join("\n")}\n</div>`:""}<textarea id="draft" aria-label="依頼文" ${sentAt(c,x.v.m)?"readonly":""}>${esc(text(c,x))}</textarea></div></div>`:'<p class="who letter">'+(act(c).length?"外注先を選ぶと、依頼文の案が出ます。":"外に頼む加工がないので、送る物はありません。")+'</p>'+(c.err==="pick"&&act(c).length?'<p class="err" role="alert">先に、上から外注先を選んでください</p>':""))+
+ `<div class="foot"><span class="more"><button class="txt" id="memo">共有メモ</button><button class="txt" id="log">記録</button>${c.db?'<span class="okay" style="align-self:center;font-weight:500">✓ JUST.DB入力済み</span>':''}</span>${c.db||c.hold?"":`<button class="${!r.length&&ch.length?"main":"line-btn"}" id="db" style="order:${!r.length&&ch.length?2:0}">JUST.DBへ入力</button>`}${r.length||!ch.length?`<button class="main" id="go">${r.length?r.length+"社へ送る内容を確認":"送る内容を確認"}</button>`:`${c.hold?'<button class="line-btn undo big">送信を取り消す</button>':''}${!c.hold&&cases.some(k=>k!==c&&state(k)==="check"&&!k.hold)?`<button class="${c.db?"main":"line-btn"}" id="next">次の確認待ちへ</button>`:""}`}</span></div>`;
 }
 const last=c=>c.db?`野口が${c.db}にJUST.DBへ入力`:(c.sent||[]).length?`野口が${c.sent[c.sent.length-1].at}に外注先へ送信`:"まだ誰も送っていません";
 function items(){const k=$("#find").value.trim().toLowerCase();$("#items").innerHTML=cases.filter(c=>(c.id+c.name+c.from+ST[state(c)]).toLowerCase().includes(k)).map(c=>`<button class="item" data-id="${c.id}" aria-current="${c===cur}"><span>${c.id}　${c.at}<i class="st ${state(c)}" style="font-style:normal">${ST[state(c)]}</i></span><b>${esc(c.name)}</b><span>${esc(c.from)}</span><span>${last(c)}${c.db&&state(c)!=="jdb"?"<i style=\"font-style:normal\">DB入力済み</i>":""}</span></button>`).join("")||'<p style="padding:0 22px">見つかりませんでした。</p>'}
 function box(h,w){$("#boxIn").innerHTML=h;const b=$("#box");b.classList.toggle("wide",!!w);if(!job)$("#toast").classList.remove("on");opened=Date.now();if(!b.open)b.showModal();b.scrollTop=0}
-const memo=c=>`【社内展開】${c.name}　${c.id}\n図面をご確認のうえ、金型と社内加工の見積もりをお願いします。\n\n依頼元：${c.from}\n図面：${c.file}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n数量：${get(c,"数量")}\n希望納期：${get(c,"希望納期")||"記載なし"}${get(c,"ご回答")?"\nお客様へのご回答："+get(c,"ご回答"):""}\n外に頼む加工：${c.procs.map(p=>p.s).join("、")}\n要確認：${c.f.filter(f=>f[2]).map(f=>f[0]).join("、")||"なし"}`;
+const memo=c=>`【社内展開】${c.name}　${c.id}\n図面をご確認のうえ、金型と社内加工の見積もりをお願いします。\n\n依頼元：${c.from}\n図面：${c.file}\n材質・板厚：${get(c,"材質")}　${get(c,"板厚")}\n数量：${get(c,"数量")}\n希望納期：${get(c,"希望納期")||"記載なし"}${get(c,"ご回答")?"\nお客様へのご回答："+get(c,"ご回答"):""}\n外に頼む加工：${act(c).map(p=>p.s).join("、")||"なし"}\n要確認：${c.f.filter(f=>f[2]).map(f=>f[0]).join("、")||"なし"}`;
 document.addEventListener("click",e=>{
  const t=e.target,b=t.closest("button"),c=cur;
  if(t.tagName==="DIALOG"){t.close();return}
@@ -255,29 +310,33 @@ document.addEventListener("click",e=>{
  else if(b.id==="reply"){const {unit,days}=calc();box(`<h2>お客様への返信の下書き</h2><p>宛先：B精機（架空）中村様　／　添付：御見積書_Q-0147.pdf</p><textarea style="height:330px;border-top:1px solid var(--edge)" aria-label="返信の下書き">B精機株式会社（架空）\n技術課　中村様\n\nいつもお世話になっております。野口製作所の野口です。\nお問い合わせいただいたブラケット BRK-15 のお見積りをお送りします。\n\n単価：${y1(unit)}円（税抜）\n月${y0(QTY)}個の場合：${y0(unit*QTY)}円（税抜）\n納期：ご注文から約${days}日（初回）\n\n硬さの指定が図面から読み取れなかったため、ご指定があればお知らせください。\nご検討のほど、よろしくお願いいたします。</textarea><div class="acts"><button class="line-btn" data-close>閉じる</button><span class="who">この文はそのまま直せます</span></div>`)}
  else if(d.id){mode="now";cur=cases.find(k=>k.id===d.id);view="zu";hit="";tab="";$("#list").close();render()}
  else if(d.view){view=d.view;hit="";render()}
- else if(d.src){view=d.src;hit=d.src==="mail"?d.q:"";render()}
+ else if(d.src){view=d.src;hit=d.q;bl=true;render();bl=false;if(innerWidth<=860)$(".doc").scrollIntoView({block:"center"})}
+ else if(d.chg){c.open=c.open===d.chg?null:d.chg;render();const f=$(".opts button");if(f)f.focus()}
+ else if(d.back)setProc(c,c.procs.find(p=>p.n===d.back),"back");
+ else if(d.to)setProc(c,c.procs.find(p=>p.n===d.pn),d.to);
  else if(d.tab){tab=d.tab;render()}
  else if(d.due)setDue(d.due);
  else if(b.id==="big"){$("#zoomIn").innerHTML=drawing(c)+'<div class="acts"><button class="line-btn" data-close>閉じる</button></div>';$("#zoom").showModal()}
  else if("close" in d)b.closest("dialog").close();
  else if(b.id==="go"){const r=rest(c);if(!r.length){c.err="pick";render();return}if(c.f.some(f=>f[2])&&!c.ok){c.err="chk";render();$("#chk").scrollIntoView({block:"nearest"});$("#chk button").focus();return}if(r.some(x=>text(c,x).includes(BLANK))){c.err="due";render();$("#due button").focus();return}
   const q=c.f.filter(f=>f[2]).map(f=>`<b>${f[0]}</b>　${esc(f[3])}`);
-  box(`<h2>この内容で${r.length}社へ送ります</h2><p class="who" style="margin:0 0 10px">送信元：uketsuke@example.jp（受付用アドレス）　宛先は、外注先の一覧に登録した会社だけです</p>${q.length?`<p class="note">今の内容のまま見積もると確認済み：${c.f.filter(f=>f[2]).map(f=>f[0]).join("・")}</p>`:""}<div class="pair">${r.map(x=>`<div class="one"><p><b>${esc(x.v.n)}　${esc(x.v.p)}</b>　${esc(x.v.m)}</p><p>添付：${esc(c.file)}</p><pre>${esc(text(c,x))}</pre></div>`).join("")}</div><div class="acts"><button class="line-btn" data-close>戻って直す</button><button class="main" id="send">${r.length}社へ送信する</button></div>`,r.length>1)}
+  box(`<h2>この内容で${r.length}社へ送ります</h2><p class="who" style="margin:0 0 10px">送信元：uketsuke@example.jp（受付用アドレス）　宛先は、外注先の一覧に登録した会社だけです</p>${q.length?`<p class="note">今の内容のまま見積もると確認済み：${c.f.filter(f=>f[2]).map(f=>f[0]).join("・")}</p>`:""}${c.procs.some(p=>p.o)?`<p class="note">AIの判断から変えた加工：${c.procs.filter(p=>p.o).map(p=>esc(short(p.o.s))+" → "+(p.off?"外に頼まない":esc(short(p.s)))).join("／")}${c.procs.some(p=>p.o&&!p.off&&p.src==="zu")?"<br><b>添付する図面の注記とは違う内容です。</b>依頼文に、その断りを入れてあります。":""}</p>`:""}<div class="pair">${r.map(x=>`<div class="one"><p><b>${esc(x.v.n)}　${esc(x.v.p)}</b>　${esc(x.v.m)}</p><p>添付：${esc(c.file)}</p><pre>${esc(text(c,x))}</pre></div>`).join("")}</div><div class="acts"><button class="line-btn" data-close>戻って直す</button><button class="main" id="send">${r.length}社へ送信する</button></div>`,r.length>1)}
  else if(d.chk){c.err="";if(d.chk==="ask"){c.ask=true;render();const n=c.from.split("　");box(`<h2>お客様への確認の文面</h2><p>宛先：${esc(c.from)}</p><textarea style="height:250px;border-top:1px solid var(--edge)" aria-label="確認の文面">${esc(n[0])}\n${esc(n[1]||"")}\n\nいつもお世話になっております。野口製作所の野口です。\n${esc(c.name)} のお見積りにあたり、次の点を教えてください。\n\n${c.f.filter(f=>f[2]).map(f=>"・"+f[0]+"（現在の内容："+esc(f[1])+"）").join("\n")}\n\nよろしくお願いいたします。</textarea><div class="acts"><button class="line-btn" data-close>閉じる</button><button class="main" id="copyask">コピー</button></div>`)}else{c.ok=d.chk==="ok";render()}}
  else if(b.id==="copyask"){navigator.clipboard?.writeText($("#boxIn textarea").value).then(()=>toast("コピーしました"),()=>toast("コピーできませんでした。文を選んでコピーしてください"));$("#box").close()}
  else if(b.id==="send"){if(Date.now()-opened<600)return;const ms=rest(c).map(x=>x.v.m);$("#box").close();hold(c,ms);$(".sentbox")?.scrollIntoView({block:"nearest"})}
  else if(b.classList.contains("undo"))undo();
  else if(b.id==="next"){cur=cases.find(k=>k!==c&&state(k)==="check"&&!k.hold);view="zu";hit="";tab="";render()}
- else if(b.id==="db"){const rows=[["案件番号",c.id],["依頼元",c.from],["品名",c.name],...c.f.map(f=>[f[0],f[1]]),["外注の加工",c.procs.map(p=>p.s).join("、")],["外注先",(c.sent||[]).map(s=>Object.values(V).flat().find(v=>v.m===s.m).n).join("、")||"まだ送っていません"]];
+ else if(b.id==="db"){const rows=[["案件番号",c.id],["依頼元",c.from],["品名",c.name],...c.f.map(f=>[f[0],f[1]]),["外注の加工",act(c).map(p=>p.s).join("、")||"なし"],["外注先",(c.sent||[]).map(s=>Object.values(V).flat().find(v=>v.m===s.m).n).join("、")||"まだ送っていません"]];
   box(`<h2>JUST.DBに新しい案件として入力します</h2><dl class="facts" style="grid-template-columns:1fr;font-size:14px">${rows.map(r=>`<div><dt style="flex-basis:6em">${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl><div class="acts"><button class="line-btn" data-close>戻る</button><button class="main" id="dbgo">入力する</button></div>`)}
  else if(b.id==="dbgo"){c.db=now();$("#box").close();render();toast("JUST.DBへ入力しました（見本のため、実際には入力されません）")}
  else if(b.id==="memo")box(`<h2>社内向けの共有メモ</h2><div class="one"><pre>${esc(memo(c))}</pre></div><div class="acts"><button class="line-btn" data-close>閉じる</button><button class="main" id="copy">コピー</button></div>`);
  else if(b.id==="copy"){navigator.clipboard?.writeText(memo(c)).then(()=>toast("共有メモをコピーしました"),()=>toast("コピーできませんでした。文を選んでコピーしてください"));$("#box").close()}
  else if(b.id==="log")box(`<h2>この案件の記録</h2>${[["受付",c.at],...(c.sent||[]).map(s=>[Object.values(V).flat().find(v=>v.m===s.m).n+"へ見積依頼を送信（野口）",s.at]),...(c.db?[["JUST.DBへ入力（野口）",c.db]]:[])].map(l=>`<div class="one"><p>${esc(l[1])}　${esc(l[0])}</p></div>`).join("")}<div class="acts"><button class="line-btn" data-close>閉じる</button></div>`);
- else if(b.id==="sim"){mode="now";b.disabled=true;const n={...NEW,id:"Q-0"+(++seq),pick:JSON.parse(JSON.stringify(NEW.pick)),reading:true};cases.unshift(n);cur=n;view="mail";hit="";render();toast("お客様からの新しい依頼が受付用アドレスに届きました（お試し）");setTimeout(()=>{n.reading=false;b.disabled=false;b.textContent="お試し：もう1件届く";render();toast("外注先の候補と依頼文ができました")},1900)}
+ else if(b.id==="sim"){mode="now";b.disabled=true;const n={...NEW,id:"Q-0"+(++seq),pick:JSON.parse(JSON.stringify(NEW.pick)),procs:JSON.parse(JSON.stringify(NEW.procs)),reading:true};cases.unshift(n);cur=n;view="mail";hit="";render();toast("お客様からの新しい依頼が受付用アドレスに届きました（お試し）");setTimeout(()=>{n.reading=false;b.disabled=false;b.textContent="お試し：もう1件届く";render();toast("外注先の候補と依頼文ができました")},1900)}
 });
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.use){use[ANS[t.dataset.use].p]=+t.dataset.use;quote();return}if(t.dataset.p){cur.err="";const a=cur.pick[t.dataset.p]||[],i=+t.dataset.i;cur.pick[t.dataset.p]=t.checked?[...a,i].sort():a.filter(k=>k!==i);if(t.checked)tab=V[t.dataset.p][i].m;render()}else if(t.id==="date")setDue(t.value)});
-document.addEventListener("input",e=>{if(e.target.dataset.cost){cost[e.target.dataset.cost]=Math.max(0,parseFloat(e.target.value)||0);quote();return}if(e.target.id==="draft"){cur.ed=cur.ed||{};cur.ed[tab]=e.target.value}else if(e.target.id==="find")items()});
+document.addEventListener("input",e=>{if(e.target.dataset.cost){cost[e.target.dataset.cost]=Math.max(0,parseFloat(e.target.value)||0);quote();return}if(e.target.id==="draft"){cur.ed=cur.ed||{};cur.ed[tab]=e.target.value;cur.mk=null;const m=$(".mir");if(m)m.remove()}else if(e.target.id==="find")items()});
+document.addEventListener("scroll",e=>{if(e.target.id==="draft"){const m=$(".mir");if(m)m.scrollTop=e.target.scrollTop}},true);
 render();
 </script>
 </body>
